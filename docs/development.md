@@ -47,6 +47,8 @@ internals:
 - **The React Compiler:** `packages/tools/src/react-compiler.test.ts` builds every zone and fails for any first-party
   component or hook the compiler skipped.
 - **The licence:** `packages/ui/src/lib/brand.test.ts` holds About's licence to the root `LICENSE`.
+- **The repository:** `packages/tools/src/repository.test.ts` fails for any tracked file `.gitignore` ignores (a local
+  key, an env file, build output); untrack it with `git rm --cached`.
 
 ## Releases
 
