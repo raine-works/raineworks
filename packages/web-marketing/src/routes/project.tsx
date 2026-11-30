@@ -22,11 +22,19 @@ import {
 	DialogTitle,
 } from '@raineworks/ui/components/dialog';
 import { Skeleton } from '@raineworks/ui/components/skeleton';
+import { cn } from '@raineworks/ui/lib/utils';
 import { GitHubIcon, HomeAssistantIcon } from '@raineworks/web-marketing/components/brand-icons';
 import { projectsQuery, StarCount } from '@raineworks/web-marketing/components/project-card';
+import { screenshotLayout } from '@raineworks/web-marketing/components/screenshot-layout';
 import { profile } from '@raineworks/web-marketing/content/profile';
 import { projectPages, type ProjectSection } from '@raineworks/web-marketing/content/project-pages';
-import { marketplaceUrl, type ProjectEntry, projects, repoFileUrl } from '@raineworks/web-marketing/content/projects';
+import {
+	marketplaceUrl,
+	type ProjectEntry,
+	projects,
+	repoFileUrl,
+	type Screenshot,
+} from '@raineworks/web-marketing/content/projects';
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import {
@@ -38,7 +46,8 @@ import {
 	ChevronRightIcon,
 	ShieldIcon,
 } from 'lucide-react';
-import { useState } from 'react';
+import { type CSSProperties, useState } from 'react';
+import '@raineworks/tools/prototypes';
 
 const route = getRouteApi('/projects/$slug');
 
@@ -228,33 +237,81 @@ function ScreenshotViewer({
 	);
 }
 
-/** Screenshots from the repository: the first wide, the rest in a grid; each opens large in a dialog. */
+/** One screenshot as a button that opens it large, its space reserved at its own shape before it loads. */
+function ScreenshotButton({
+	project,
+	shot,
+	onOpen,
+	className,
+	style,
+}: {
+	project: ProjectEntry;
+	shot: Screenshot;
+	onOpen: () => void;
+	className?: string;
+	style?: CSSProperties;
+}) {
+	return (
+		<button
+			type="button"
+			onClick={onOpen}
+			aria-label={`View larger: ${shot.alt}`}
+			style={{ aspectRatio: `${shot.width} / ${shot.height}`, ...style }}
+			className={cn(
+				'block cursor-zoom-in overflow-hidden rounded-xl border bg-muted/40 transition-[border-color,box-shadow] outline-none hover:border-foreground/20 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring',
+				className,
+			)}
+		>
+			<img
+				src={repoFileUrl(project, shot.path)}
+				alt=""
+				width={shot.width}
+				height={shot.height}
+				loading="lazy"
+				decoding="async"
+				className="size-full object-cover"
+			/>
+		</button>
+	);
+}
+
+/**
+ * Screenshots from the repository; each opens large in a dialog. The first leads, full width, when it's wide. The rest
+ * share a row whose items grow by their shapes (`flex-grow` is each one's width over its height), so a phone's tall
+ * shot and a desktop's wide ones stand the same height with nothing left empty, the row no wider than keeps them
+ * within the screen's height (`components/screenshot-layout`). On a phone that row would shrink to thumbnails, so
+ * there it's a strip at a readable height that scrolls sideways, each shot snapping into place.
+ */
 function Screenshots({ project }: { project: ProjectEntry }) {
 	const [open, setOpen] = useState<number | null>(null);
-	if (!project.screenshots?.length) return null;
+	const { hero, row, rowOffset, rowMaxWidth } = screenshotLayout(project.screenshots ?? []);
+	if (!hero && row.isEmpty()) return null;
 	return (
-		<section aria-labelledby="screenshots" className="flex flex-col gap-4">
+		<section aria-labelledby="screenshots" className="flex min-w-0 flex-col gap-3">
 			<SectionTitle id="screenshots">Screenshots</SectionTitle>
-			<ul className="grid gap-3 sm:grid-cols-2">
-				{project.screenshots.map((shot, index) => (
-					<li key={shot.path} className={index === 0 ? 'sm:col-span-2' : undefined}>
-						<button
-							type="button"
-							onClick={() => setOpen(index)}
-							aria-label={`View larger: ${shot.alt}`}
-							className="block w-full cursor-zoom-in overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow] outline-none hover:border-foreground/20 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring"
+			{hero && <ScreenshotButton project={project} shot={hero} onOpen={() => setOpen(0)} className="w-full" />}
+			{!row.isEmpty() && (
+				<ul
+					aria-label="More screenshots"
+					style={{ '--row-max': rowMaxWidth } as CSSProperties}
+					className="-mx-4 flex touch-manipulation snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:mx-0 sm:max-w-(--row-max) sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0"
+				>
+					{row.map((shot, index) => (
+						<li
+							key={shot.path}
+							style={{ '--ratio': shot.width / shot.height } as CSSProperties}
+							className="h-56 shrink-0 snap-start sm:h-auto sm:min-w-0 sm:shrink sm:grow-(--ratio) sm:basis-0"
 						>
-							<img
-								src={repoFileUrl(project, shot.path)}
-								alt=""
-								loading="lazy"
-								decoding="async"
-								className="h-auto w-full"
+							<ScreenshotButton
+								project={project}
+								shot={shot}
+								onOpen={() => setOpen(index + rowOffset)}
+								className="h-full sm:h-auto sm:w-full"
 							/>
-						</button>
-					</li>
-				))}
-			</ul>
+						</li>
+					))}
+				</ul>
+			)}
 			<ScreenshotViewer project={project} index={open} onIndexChange={setOpen} />
 		</section>
 	);

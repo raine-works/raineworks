@@ -67,3 +67,22 @@ describe('the projects’ pages', () => {
 		}
 	});
 });
+
+describe('the projects’ screenshots', () => {
+	test('each has its size in pixels, so the page can lay it out by its shape before it loads', () => {
+		for (const { slug, screenshots = [] } of projects) {
+			for (const { path, width, height } of screenshots) {
+				expect({ slug, path, width }).toEqual({ slug, path, width: expect.any(Number) });
+				expect(Number.isInteger(width) && width > 0).toBe(true);
+				expect(Number.isInteger(height) && height > 0).toBe(true);
+			}
+		}
+	});
+
+	test('each is listed once per project, with words for it', () => {
+		for (const { screenshots = [] } of projects) {
+			expect(screenshots.map((shot) => shot.path).unique()).toHaveLength(screenshots.length);
+			for (const { alt } of screenshots) expect(alt.trim().isEmpty()).toBe(false);
+		}
+	});
+});
