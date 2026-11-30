@@ -118,11 +118,13 @@ export interface ResolvedLink {
  * Where a link in `file` (a file of the project's repository) goes on the site. `#heading` stays; a page of the docs
  * folder (`installation.md`, `../docs/reference/modules.md`, the folder itself or its `README.md`) is its route; any
  * other file of the repository is its page on GitHub (a link above the root stops at it); an absolute URL is itself.
+ * `href` is as the HTML has it (escaped); the result is the address itself, for the caller to escape once.
  */
 export function resolveDocsLink(href: string, slug: DocsProject, file: string): ResolvedLink {
-	if (href.startsWith('#')) return { href, external: false };
-	const target = repoTarget(unescapeAttribute(href), file);
-	if (!target) return { href, external: !/^mailto:/i.test(href) };
+	const decoded = unescapeAttribute(href);
+	if (decoded.startsWith('#')) return { href: decoded, external: false };
+	const target = repoTarget(decoded, file);
+	if (!target) return { href: decoded, external: !/^mailto:/i.test(decoded) };
 	const { dir } = DOCS_SOURCES[slug];
 	const { path, suffix } = target;
 	const fragment = suffix.slice(suffix.indexOf('#') === -1 ? suffix.length : suffix.indexOf('#'));
