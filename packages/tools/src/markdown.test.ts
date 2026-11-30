@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
+	breakable,
 	type MarkdownCollection,
 	markdownPlugin,
 	renderDoc,
@@ -34,7 +35,31 @@ describe('guides', () => {
 		);
 		expect(guide.html).not.toContain('<script>');
 		expect(guide.html).not.toContain('<b onclick');
-		expect(guide.html).toContain('<div class="table-scroll"><table>');
+		expect(guide.html).toContain('<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>');
+	});
+
+	test('long inline code may break after its separators, so it wraps on a phone instead of overflowing', () => {
+		const guide = renderDoc(
+			'x',
+			'Edit `custom_components/warden/manifest.json`, or `a/b`.\n\n```\nkeep/this/whole/in/a/code/block\n```\n',
+		);
+		expect(guide.html).toContain('<code>custom_<wbr>components/<wbr>warden/<wbr>manifest.<wbr>json</code>');
+		// Short code fits a line as it is; code blocks scroll, so they're left alone.
+		expect(guide.html).toContain('<code>a/b</code>');
+		expect(guide.html).toContain('keep/this/whole/in/a/code/block');
+	});
+
+	test('break points keep entities whole and never end a word', () => {
+		expect(breakable('?todo=&lt;list&gt;&amp;item=&lt;uid&gt;')).toBe(
+			'?<wbr>todo=<wbr>&lt;list&gt;&amp;<wbr>item=<wbr>&lt;uid&gt;',
+		);
+		expect(breakable('https://github.com/raine-works/x/')).toBe(
+			'https:<wbr>/<wbr>/<wbr>github.<wbr>com/<wbr>raine-works/<wbr>x/',
+		);
+		// Each word on its own: a short one beside a long one is left as it is.
+		expect(breakable('ls ~/.config/git/allowed_signers')).toBe(
+			'ls ~/<wbr>.<wbr>config/<wbr>git/<wbr>allowed_<wbr>signers',
+		);
 	});
 
 	test('code blocks are coloured at build time, still escaped', () => {

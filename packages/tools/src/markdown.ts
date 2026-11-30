@@ -133,6 +133,24 @@ function safeUrl(escaped: string): string {
 	return scheme === undefined || SAFE_SCHEMES.has(scheme.toLowerCase()) ? escaped : '#';
 }
 
+/** Code shorter than this fits a phone's line as it is: no break points in it. */
+const BREAKABLE_MIN_LENGTH = 20;
+
+/**
+ * Escaped inline code with a `<wbr>` after each separator (`/ . _ : ? = &`) of a run of characters long enough to
+ * overflow a phone's line: `custom_components/<wbr>warden/<wbr>manifest.<wbr>json`. Entities stay whole (a `&amp;`
+ * gets its break after the `;`), nothing goes at the very end, and the text copies and searches as written: `<wbr>`
+ * is a place a line may break, not a character.
+ */
+export function breakable(escaped: string): string {
+	return escaped.replace(/\S+/g, (word) => {
+		if (unescapeHtml(word).length < BREAKABLE_MIN_LENGTH) return word;
+		return word.replace(/(&[#\w]+;|[/._:?=])(?=\S)/g, (separator: string) =>
+			separator.startsWith('&') && separator !== '&amp;' ? separator : `${separator}<wbr>`,
+		);
+	});
+}
+
 /** Markdown as HTML: raineworks’ flavour (heading links, scrolling tables, coloured and labelled code, callouts). */
 function renderHtml(markdown: string): string {
 	return (
@@ -146,8 +164,9 @@ function renderHtml(markdown: string): string {
 				noHtmlSpans: true,
 				tagFilter: true,
 			})
-			// A wide table scrolls inside the page, never the page itself.
-			.replace(/<table>/g, '<div class="table-scroll"><table>')
+			// A wide table scrolls inside the page, never the page itself; its frame takes focus, so the keyboard can
+			// scroll it too, and says what it is.
+			.replace(/<table>/g, '<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>')
 			.replace(/<\/table>/g, '</table></div>')
 			// `<https://…>` autolinks are raw HTML to a renderer told to refuse it (`noHtmlSpans`), so they come out as
 			// text: make them links here, leaving code alone.
@@ -172,6 +191,9 @@ function renderHtml(markdown: string): string {
 				(_, escaped: string) =>
 					`<div class="code-block"><div class="code-label">Text</div><pre><code class="hljs">${escaped}</code></pre></div>`,
 			)
+			// Inline code (code blocks have a class by now) may break after its separators, so a long path or name
+			// wraps on a phone where it reads naturally instead of running off the side.
+			.replace(/<code>([\s\S]*?)<\/code>/g, (_, escaped: string) => `<code>${breakable(escaped)}</code>`)
 			// GitHub's alerts (`> [!NOTE]` as a blockquote's first line) as callouts.
 			.replace(
 				/<blockquote>\s*<p>\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*([\s\S]*?)<\/blockquote>/g,

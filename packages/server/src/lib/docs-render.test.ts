@@ -145,7 +145,7 @@ describe('a docs page’s Markdown', () => {
 		expect(html).toContain('hljs-attr');
 		expect(html).toContain('<div class="code-label">JSON</div>');
 		expect(html).toContain('<div class="code-label">Shell</div>');
-		expect(html).toContain('<div class="table-scroll">');
+		expect(html).toContain('<div class="table-scroll" tabindex="0" role="region" aria-label="Table">');
 	});
 });
 

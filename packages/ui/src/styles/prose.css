@@ -3,7 +3,7 @@
  * `.guide`. Code is coloured by highlight.js's classes (`@raineworks/tools/highlight`).
  */
 .guide {
-	@apply grid max-w-3xl min-w-0 grid-cols-[minmax(0,1fr)] gap-4 text-[15px] leading-7;
+	@apply grid max-w-3xl min-w-0 grid-cols-[minmax(0,1fr)] gap-4 text-[15px] leading-7 wrap-break-word;
 }
 .guide a {
 	@apply font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand;
@@ -30,6 +30,13 @@
 .guide :is(h2, h3):hover > a::after,
 .guide :is(h2, h3) > a:focus-visible::after {
 	@apply opacity-100;
+}
+/* Even lines in short headings; no word left alone on a paragraph's last line. */
+.guide :is(h2, h3, h4) {
+	@apply text-balance;
+}
+.guide :is(p, li) {
+	@apply text-pretty;
 }
 .guide strong {
 	@apply font-semibold text-foreground;
@@ -60,8 +67,12 @@
 .guide hr {
 	@apply my-4;
 }
+/*
+ * Inline code wraps where the renderer put break points (`breakable`), and anywhere at all as a last resort, so a long
+ * path never runs off a phone; each line it wraps onto keeps its own border and padding.
+ */
 .guide :not(pre) > code {
-	@apply rounded border bg-muted/60 px-1.5 py-0.5 font-mono text-[0.85em];
+	@apply rounded border bg-muted/60 box-decoration-clone px-1.5 py-0.5 font-mono text-[0.85em] wrap-anywhere;
 }
 /* A code block: its language and copy button in a bar above the code. */
 .guide .code-block {
@@ -120,16 +131,23 @@
 	@apply text-destructive;
 }
 .guide .table-scroll {
-	@apply overflow-x-auto rounded-lg border;
+	@apply overflow-x-auto overscroll-x-contain rounded-lg border outline-none focus-visible:ring-2 focus-visible:ring-ring;
 }
 .guide table {
 	@apply w-full border-collapse text-sm;
 }
+/*
+ * On a phone a table of four or more columns would squeeze each to a word a line: there each column keeps a readable
+ * width and the table scrolls sideways inside its frame (`.table-scroll`), never the page.
+ */
 .guide th {
-	@apply border-b bg-muted/50 px-3 py-2 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase;
+	@apply border-b bg-muted/50 px-3 py-2 text-left text-xs font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase;
 }
 .guide td {
-	@apply border-b px-3 py-2.5 align-top;
+	@apply border-b px-3 py-2.5 align-top max-sm:min-w-32;
+}
+.guide td code {
+	@apply wrap-normal;
 }
 .guide tbody tr:hover {
 	@apply bg-muted/30;

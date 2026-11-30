@@ -82,12 +82,12 @@ function DocsNav({ slug, page, nav }: { slug: DocsProject; page: string | undefi
 	);
 }
 
-/** The page's `##` and `###` headings, linking to them. */
-function OnThisPage({ headings }: { headings: DocsData['headings'] }) {
+/** The page's `##` and `###` headings, linking to them; `titled` false where what holds it already says so. */
+function OnThisPage({ headings, titled = true }: { headings: DocsData['headings']; titled?: boolean }) {
 	if (headings.isEmpty()) return null;
 	return (
 		<nav aria-label="On this page" className="flex flex-col gap-2">
-			<p className="font-mono text-[11px] tracking-widest text-muted-foreground uppercase">On this page</p>
+			{titled && <p className="font-mono text-[11px] tracking-widest text-muted-foreground uppercase">On this page</p>}
 			<ul className="flex flex-col gap-1.5 border-l pl-3 text-sm">
 				{headings.map((heading) => (
 					<li key={heading.id} className={cn('min-w-0', heading.level === 3 && 'pl-3')}>
@@ -152,7 +152,16 @@ function DocsLoaded({ slug, page, data }: { slug: DocsProject; page: string | un
 			<aside className="hidden lg:sticky lg:top-24 lg:block">
 				<DocsNav slug={slug} page={page} nav={data.nav} />
 			</aside>
-			<article className="min-w-0">
+			<article className="flex min-w-0 flex-col gap-6">
+				{/* Below xl there's no column for the contents: they fold away above the page, as the pages do. */}
+				{!data.headings.isEmpty() && (
+					<details className="rounded-xl border bg-card px-3 py-2 xl:hidden">
+						<summary className="cursor-pointer py-1 text-sm font-medium">On this page</summary>
+						<div className="pt-2 pb-1">
+							<OnThisPage headings={data.headings} titled={false} />
+						</div>
+					</details>
+				)}
 				<DocsBody slug={slug} html={data.html} />
 			</article>
 			<aside className="hidden xl:sticky xl:top-24 xl:block">
