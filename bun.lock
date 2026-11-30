@@ -22,6 +22,17 @@
         "@types/bun": "catalog:dev",
       },
     },
+    "packages/database": {
+      "name": "@raineworks/database",
+      "dependencies": {
+        "@raineworks/tools": "workspace:*",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@raineworks/tsconfig": "workspace:*",
+        "@types/bun": "catalog:dev",
+      },
+    },
     "packages/server": {
       "name": "@raineworks/server",
       "dependencies": {
@@ -336,6 +347,8 @@
     "@radix-ui/rect": ["@radix-ui/rect@1.1.3", "", {}, "sha512-JtyZR+mqgBibTo8xea3B6ZRmzZiM/YeVBtUkas6zMuXjAlfIFIW2FgqeM9eLyvEaYX66vr6DJMK+4U6LV0KhNw=="],
 
     "@raineworks/api": ["@raineworks/api@workspace:packages/api"],
+
+    "@raineworks/database": ["@raineworks/database@workspace:packages/database"],
 
     "@raineworks/server": ["@raineworks/server@workspace:packages/server"],
 

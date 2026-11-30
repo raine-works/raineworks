@@ -14,6 +14,7 @@
 		"images": "bun packages/tools/src/images-cli.ts",
 		"lint": "bun fmt --check",
 		"lint:fix": "bun fmt",
+		"migrate": "bun packages/database/scripts/migrate.ts",
 		"openapi": "bun packages/server/scripts/openapi.ts",
 		"release": "bun packages/tools/src/release-cli.ts",
 		"start": "bun run --filter @raineworks/server start",

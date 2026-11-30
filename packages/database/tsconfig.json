@@ -1,0 +1,11 @@
+{
+	"extends": "@raineworks/tsconfig/base.json",
+	"compilerOptions": {
+		"rootDir": "./",
+		"paths": {
+			"@raineworks/database": ["./src/index.ts"],
+			"@raineworks/database/*": ["./src/*"]
+		}
+	},
+	"include": ["src", "scripts"]
+}
