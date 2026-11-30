@@ -9,7 +9,14 @@
  */
 
 import type { DocsPage } from '@raineworks/api';
-import { docsPath, type DocsProject, docsRepoUrl, isDocsPage, isDocsProject } from '@raineworks/tools/docs';
+import {
+	DOCS_SOURCES,
+	docsPath,
+	type DocsProject,
+	docsRepoUrl,
+	isDocsPage,
+	isDocsProject,
+} from '@raineworks/tools/docs';
 import { Page, useDocumentTitle } from '@raineworks/ui/blocks/page';
 import { QueryState } from '@raineworks/ui/blocks/query-state';
 import { Button } from '@raineworks/ui/components/button';
@@ -186,7 +193,9 @@ export function ProjectDocsPage() {
 	const query = useQuery({ ...docsQuery(isDocsProject(slug) ? slug : 'ha-dashboards', page), enabled: valid });
 	if (!project || !isDocsProject(slug)) return null;
 	const missing = !valid || (query.error instanceof ApiError && query.error.status === 404);
-	const source = page ? `${page}.md` : 'README.md';
+	// Every docs page is first the index's prerendered page, and an attribute that differs at hydration is never
+	// patched: so the link is the docs folder's README until the page has loaded, then the page's own file.
+	const source = query.data?.file ?? `${DOCS_SOURCES[slug].dir}/README.md`;
 	return (
 		<div className="flex flex-col gap-10 md:gap-14">
 			<nav aria-label="Breadcrumb" className="-mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 md:-mb-9">
@@ -199,7 +208,7 @@ export function ProjectDocsPage() {
 					{project.title}
 				</Link>
 				<a
-					href={docsRepoUrl(slug, `docs/${source}`)}
+					href={docsRepoUrl(slug, source)}
 					target="_blank"
 					rel="noopener noreferrer"
 					className="ml-auto inline-flex items-center gap-1.5 item-link text-sm text-muted-foreground"
