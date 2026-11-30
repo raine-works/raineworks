@@ -25,6 +25,7 @@ function useCopyrightYear(): number {
 	return useSyncExternalStore(subscribeNever, clientYear, () => serverYear());
 }
 
+/** The header, `children` (the page), and the footer. */
 export function SiteShell({ children }: { children: ReactNode }) {
 	const links = useNavLinks();
 	const year = useCopyrightYear();
