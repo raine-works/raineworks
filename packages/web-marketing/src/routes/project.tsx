@@ -25,6 +25,7 @@ import { Skeleton } from '@raineworks/ui/components/skeleton';
 import { cn } from '@raineworks/ui/lib/utils';
 import { GitHubIcon, HomeAssistantIcon } from '@raineworks/web-marketing/components/brand-icons';
 import { projectsQuery, StarCount } from '@raineworks/web-marketing/components/project-card';
+import { screenshotLayout } from '@raineworks/web-marketing/components/screenshot-layout';
 import { profile } from '@raineworks/web-marketing/content/profile';
 import { projectPages, type ProjectSection } from '@raineworks/web-marketing/content/project-pages';
 import {
@@ -236,9 +237,6 @@ function ScreenshotViewer({
 	);
 }
 
-/** A shot at least this much wider than tall leads, full width; a narrower one would stand taller than the screen. */
-const HERO_MIN_RATIO = 1.2;
-
 /** One screenshot as a button that opens it large, its space reserved at its own shape before it loads. */
 function ScreenshotButton({
 	project,
@@ -280,27 +278,25 @@ function ScreenshotButton({
 /**
  * Screenshots from the repository; each opens large in a dialog. The first leads, full width, when it's wide. The rest
  * share a row whose items grow by their shapes (`flex-grow` is each one's width over its height), so a phone's tall
- * shot and a desktop's wide ones stand the same height with nothing left empty. On a phone that row would shrink to
- * thumbnails, so there it's a strip at a readable height that scrolls sideways, each shot snapping into place.
+ * shot and a desktop's wide ones stand the same height with nothing left empty, the row no wider than keeps them
+ * within the screen's height (`components/screenshot-layout`). On a phone that row would shrink to thumbnails, so
+ * there it's a strip at a readable height that scrolls sideways, each shot snapping into place.
  */
 function Screenshots({ project }: { project: ProjectEntry }) {
 	const [open, setOpen] = useState<number | null>(null);
-	const shots = project.screenshots ?? [];
-	const [first] = shots;
-	if (!first) return null;
-	const hero = first.width / first.height >= HERO_MIN_RATIO;
-	const rest = hero ? shots.slice(1) : shots;
-	const offset = hero ? 1 : 0;
+	const { hero, row, rowOffset, rowMaxWidth } = screenshotLayout(project.screenshots ?? []);
+	if (!hero && row.isEmpty()) return null;
 	return (
 		<section aria-labelledby="screenshots" className="flex min-w-0 flex-col gap-3">
 			<SectionTitle id="screenshots">Screenshots</SectionTitle>
-			{hero && <ScreenshotButton project={project} shot={first} onOpen={() => setOpen(0)} className="w-full" />}
-			{!rest.isEmpty() && (
+			{hero && <ScreenshotButton project={project} shot={hero} onOpen={() => setOpen(0)} className="w-full" />}
+			{!row.isEmpty() && (
 				<ul
 					aria-label="More screenshots"
-					className="-mx-4 flex touch-manipulation snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:mx-0 sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0"
+					style={{ '--row-max': rowMaxWidth } as CSSProperties}
+					className="-mx-4 flex touch-manipulation snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:mx-0 sm:max-w-(--row-max) sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0"
 				>
-					{rest.map((shot, index) => (
+					{row.map((shot, index) => (
 						<li
 							key={shot.path}
 							style={{ '--ratio': shot.width / shot.height } as CSSProperties}
@@ -309,7 +305,7 @@ function Screenshots({ project }: { project: ProjectEntry }) {
 							<ScreenshotButton
 								project={project}
 								shot={shot}
-								onOpen={() => setOpen(index + offset)}
+								onOpen={() => setOpen(index + rowOffset)}
 								className="h-full sm:h-auto sm:w-full"
 							/>
 						</li>
