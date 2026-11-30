@@ -49,6 +49,16 @@ export function docsPath(slug: string, page?: string): string {
 	return `/projects/${slug}/docs${page ? `/${page}` : ''}`;
 }
 
+/**
+ * Where "View source on GitHub" goes for a docs page: `file`, the page's file as the server gives it once the page has
+ * loaded (`docs/reference/modules.md`), or, until then, the project's docs folder's README. Every docs page is first
+ * its project's prerendered index, so what's rendered before the page loads must be the index's, whatever page was
+ * asked for: an attribute that differs at hydration is never patched.
+ */
+export function docsSourceUrl(slug: DocsProject, file?: string): string {
+	return docsRepoUrl(slug, file ?? `${DOCS_SOURCES[slug].dir}/README.md`);
+}
+
 /** A file of a project's repository on GitHub (`path` from the repository's root; none for its front page). */
 export function docsRepoUrl(slug: DocsProject, path = ''): string {
 	const { repo, branch } = DOCS_SOURCES[slug];

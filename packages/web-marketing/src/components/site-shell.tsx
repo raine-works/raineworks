@@ -13,15 +13,22 @@ import { VersionLabel } from '@raineworks/ui/blocks/release-notes';
 import { ThemeToggle } from '@raineworks/ui/blocks/theme-toggle';
 import { COPYRIGHT_HOLDER } from '@raineworks/ui/lib/brand';
 import { CoffeeButton } from '@raineworks/web-marketing/components/coffee-button';
+import { clientYear, serverYear, subscribeNever } from '@raineworks/web-marketing/components/copyright-year';
 import { MobileNav } from '@raineworks/web-marketing/components/mobile-nav';
 import { useNavLinks } from '@raineworks/web-marketing/components/nav';
 import { SocialLinks } from '@raineworks/web-marketing/components/social-links';
 import { Link } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { type ReactNode, useSyncExternalStore } from 'react';
+
+/** The footer's copyright year: the build's while hydrating, then the current one (`components/copyright-year`). */
+function useCopyrightYear(): number {
+	return useSyncExternalStore(subscribeNever, clientYear, () => serverYear());
+}
 
 /** The header, `children` (the page), and the footer. */
 export function SiteShell({ children }: { children: ReactNode }) {
 	const links = useNavLinks();
+	const year = useCopyrightYear();
 	return (
 		<div className="relative flex min-h-screen flex-col">
 			<header className="sticky top-0 z-40 bg-background/75 backdrop-blur-md">
@@ -69,9 +76,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
 				<div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-10 md:flex-row md:items-center md:justify-between md:px-8">
 					<div className="flex flex-col gap-2">
 						<AppLogo className="h-5 self-start text-muted-foreground" />
-						{/* Prerendered with the year it was built in: the year it's read in wins, without a warning. */}
-						<p suppressHydrationWarning className="text-sm text-muted-foreground">
-							© {new Date().getFullYear()} {COPYRIGHT_HOLDER}. Open source under the MIT License.
+						<p className="text-sm text-muted-foreground">
+							© {year} {COPYRIGHT_HOLDER}. Open source under the MIT License.
 						</p>
 						<VersionLabel className="-mx-1" />
 					</div>

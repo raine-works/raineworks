@@ -133,6 +133,18 @@ describe('the docs', () => {
 		expect(calls).toHaveLength(MAX_ENTRIES + 6);
 	});
 
+	test('keep a real page’s copy however many missing pages are asked for, so an outage still has it', async () => {
+		let up = true;
+		const { fetch } = github((url) => (up ? files(url) : new Response('down', { status: 502 })));
+		setSystemTime(new Date('2026-11-21T12:00:00Z'));
+		const before = await docsSource('ha-dashboards', 'installation', fetch);
+		expect(before.kind).toBe('found');
+		for (let index = 0; index < MAX_ENTRIES + 5; index++) await docsSource('ha-dashboards', `made-up-${index}`, fetch);
+		up = false;
+		setSystemTime(new Date(Date.parse('2026-11-21T12:00:00Z') + DOCS_TTL_MS + 1));
+		expect(await docsSource('ha-dashboards', 'installation', fetch)).toEqual(before);
+	});
+
 	test('are rendered with the navigation the index gives, and the page’s file', async () => {
 		const { fetch } = github(files);
 		const result = await docsPage('ha-dashboards', 'installation', fetch);

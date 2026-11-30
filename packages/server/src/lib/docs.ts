@@ -8,8 +8,9 @@
  *   otherwise, and redirects are refused.
  * - **Cached** for {@link DOCS_TTL_MS}, requests meanwhile sharing one fetch. A page that isn't there (a 404) is
  *   remembered for {@link MISSING_TTL_MS}, so a new page shows within a minute, and so is a failure with nothing to
- *   fall back on ({@link RETRY_MS}); when GitHub doesn't answer, the last copy is served. The cache holds at most
- *   {@link MAX_ENTRIES} pages (the oldest goes first), so requests for pages that don't exist can't fill it.
+ *   fall back on ({@link RETRY_MS}); when GitHub doesn't answer, the last copy is served. Pages found and pages not are
+ *   kept apart, each at most {@link MAX_ENTRIES} (the oldest goes first): requests for pages that don't exist push out
+ *   only each other, never a real page's copy, the one an outage would need.
  *
  * @module lib/docs
  */
@@ -30,7 +31,7 @@ export const DOCS_TTL_MS = 5 * 60_000;
 export const MISSING_TTL_MS = 60_000;
 /** How long, with no copy at all, before a failed request is tried again. */
 export const RETRY_MS = 60_000;
-/** The most pages kept. */
+/** The most pages kept, found and not found each. */
 export const MAX_ENTRIES = 256;
 /** The largest page taken: docs are text, a megabyte is far past any. */
 export const MAX_BYTES = 1_000_000;
@@ -50,20 +51,29 @@ interface Entry {
 	until: number;
 }
 
-const cache = new Map<string, Entry>();
+/** Pages GitHub has (a copy, fresh or kept through an outage). */
+const found = new Map<string, Entry>();
+/** Pages it doesn't, or couldn't give and there was no copy of. */
+const misses = new Map<string, Entry>();
 const inFlight = new Map<string, Promise<DocsResult>>();
 
 /** Forgets what GitHub said: for tests. */
 export function resetDocs(): void {
-	cache.clear();
+	found.clear();
+	misses.clear();
 	inFlight.clear();
 }
 
+/** What's known of a page: from one map or the other, never both. */
+const known = (key: string): Entry | undefined => found.get(key) ?? misses.get(key);
+
 function remember(key: string, result: DocsResult, ttl: number): void {
-	cache.delete(key);
-	cache.set(key, { result, until: Date.now() + ttl });
+	const [into, other] = result.kind === 'found' ? [found, misses] : [misses, found];
+	other.delete(key);
+	into.delete(key);
+	into.set(key, { result, until: Date.now() + ttl });
 	// Oldest first: a Map keeps insertion order.
-	while (cache.size > MAX_ENTRIES) cache.delete(cache.keys().next().value as string);
+	while (into.size > MAX_ENTRIES) into.delete(into.keys().next().value as string);
 }
 
 /** The raw file's address, or `null` for a page name the docs tree doesn't have. */
@@ -88,7 +98,7 @@ async function fetchDocs(key: string, url: string, fetchImpl: typeof fetch): Pro
 	});
 	if (error) {
 		console.warn(`The docs page ${key} is unavailable: ${error.message}`);
-		const stale = cache.get(key)?.result;
+		const stale = found.get(key)?.result;
 		const result: DocsResult = stale?.kind === 'found' ? stale : { kind: 'unavailable' };
 		remember(key, result, result.kind === 'found' ? DOCS_TTL_MS : RETRY_MS);
 		return result;
@@ -107,7 +117,7 @@ export function docsSource(slug: DocsProject, page?: string, fetchImpl: typeof f
 	const url = docsUrl(slug, page);
 	if (!url) return Promise.resolve({ kind: 'missing' });
 	const key = `${slug}/${page ?? ''}`;
-	const cached = cache.get(key);
+	const cached = known(key);
 	if (cached && Date.now() < cached.until) return Promise.resolve(cached.result);
 	let pending = inFlight.get(key);
 	if (!pending) {
