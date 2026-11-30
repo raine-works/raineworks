@@ -19,13 +19,28 @@ export interface ProjectEntry {
 	/** Its logo, a square image in the repository (a path from its root), shown beside the title. */
 	logo?: string;
 	/** Screenshots in the repository (paths from its root), shown on the page in this order. */
-	screenshots?: { path: string; alt: string }[];
+	screenshots?: Screenshot[];
 	/** A Home Assistant integration: the page offers to open it in the Home Assistant Marketplace. */
 	homeAssistant?: true;
 	/** For another company’s product: who it isn’t affiliated with, shown on its page. */
 	disclaimer?: string;
 	/** Its privacy policy: a page of its documentation (`content/projects` and `@raineworks/tools/docs`). */
 	privacyPolicy?: string;
+}
+
+/**
+ * A screenshot in a project's repository. Its size in pixels is the image's own: the page lays the shots out by their
+ * shapes (a phone's tall one beside a desktop's wide ones) and reserves their space before they load.
+ */
+export interface Screenshot {
+	/** A path from the repository's root. */
+	path: string;
+	/** What it shows, for screen readers and the viewer's caption. */
+	alt: string;
+	/** Its width in pixels. */
+	width: number;
+	/** Its height in pixels. */
+	height: number;
 }
 
 /** Whose repositories. */
@@ -54,10 +69,20 @@ export const projects: ProjectEntry[] = [
 			'Home Assistant dashboards for desktops, phones and wall tablets, built with Preact, shadcn/ui and Tailwind, with an integration that serves them.',
 		logo: brandIcon('raineworks_dashboards'),
 		screenshots: [
-			{ path: 'docs/images/home-dark.png', alt: 'The Home dashboard on a desktop, in the Raineworks theme' },
-			{ path: 'docs/images/wall-panel.png', alt: 'The wall panel card on a 10.5-inch tablet' },
-			{ path: 'docs/images/phone.png', alt: 'The Home dashboard on a phone' },
-			{ path: 'docs/images/home-light.png', alt: 'The Home dashboard in light mode' },
+			{
+				path: 'docs/images/home-dark.png',
+				width: 1440,
+				height: 900,
+				alt: 'The Home dashboard on a desktop, in the Raineworks theme',
+			},
+			{
+				path: 'docs/images/wall-panel.png',
+				width: 1280,
+				height: 800,
+				alt: 'The wall panel card on a 10.5-inch tablet',
+			},
+			{ path: 'docs/images/phone.png', width: 540, height: 1100, alt: 'The Home dashboard on a phone' },
+			{ path: 'docs/images/home-light.png', width: 1440, height: 900, alt: 'The Home dashboard in light mode' },
 		],
 		homeAssistant: true,
 	},
@@ -84,11 +109,23 @@ export const projects: ProjectEntry[] = [
 		screenshots: [
 			{
 				path: 'docs/images/3-notification-buttons.png',
+				width: 1920,
+				height: 1080,
 				alt: 'A doorbell pop-up over the TV app, answered with the remote: Unlock or Ignore',
 			},
-			{ path: 'docs/images/0a-home.png', alt: 'The TV app’s home screen: connected to Home Assistant, over ADB' },
-			{ path: 'docs/images/5-song.png', alt: 'Music from Home Assistant playing on the TV' },
-			{ path: 'docs/images/6-dashboard.png', alt: 'A Home Assistant dashboard cast to the TV' },
+			{
+				path: 'docs/images/0a-home.png',
+				width: 1920,
+				height: 1080,
+				alt: 'The TV app’s home screen: connected to Home Assistant, over ADB',
+			},
+			{ path: 'docs/images/5-song.png', width: 1920, height: 1080, alt: 'Music from Home Assistant playing on the TV' },
+			{
+				path: 'docs/images/6-dashboard.png',
+				width: 1920,
+				height: 1080,
+				alt: 'A Home Assistant dashboard cast to the TV',
+			},
 		],
 		homeAssistant: true,
 	},
