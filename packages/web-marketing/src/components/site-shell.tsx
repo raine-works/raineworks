@@ -12,33 +12,19 @@ import { AppLogo } from '@raineworks/ui/blocks/brand';
 import { VersionLabel } from '@raineworks/ui/blocks/release-notes';
 import { ThemeToggle } from '@raineworks/ui/blocks/theme-toggle';
 import { COPYRIGHT_HOLDER } from '@raineworks/ui/lib/brand';
-import { APP_VERSION } from '@raineworks/ui/lib/version';
 import { CoffeeButton } from '@raineworks/web-marketing/components/coffee-button';
+import { clientYear, serverYear, subscribeNever } from '@raineworks/web-marketing/components/copyright-year';
 import { MobileNav } from '@raineworks/web-marketing/components/mobile-nav';
 import { useNavLinks } from '@raineworks/web-marketing/components/nav';
 import { SocialLinks } from '@raineworks/web-marketing/components/social-links';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useSyncExternalStore } from 'react';
 
-/** The year the page was built in, from its calendar version (`2026.11.1`); in development, when it's read. */
-const BUILT_YEAR = Number.parseInt(APP_VERSION, 10) || null;
-
-/** Nothing to listen to: the year is read again whenever the page renders. */
-const subscribeNever = () => () => {};
-
-/**
- * The copyright's year: the build's as prerendered (and while hydrating, so the two match), then the year it's read in.
- * `suppressHydrationWarning` wouldn't do: React keeps the server's text, so the year changed only with a release.
- */
+/** The footer's copyright year: the build's while hydrating, then the current one (`components/copyright-year`). */
 function useCopyrightYear(): number {
-	return useSyncExternalStore(
-		subscribeNever,
-		() => new Date().getFullYear(),
-		() => BUILT_YEAR ?? new Date().getFullYear(),
-	);
+	return useSyncExternalStore(subscribeNever, clientYear, () => serverYear());
 }
 
-/** The header, `children` (the page), and the footer. */
 export function SiteShell({ children }: { children: ReactNode }) {
 	const links = useNavLinks();
 	const year = useCopyrightYear();
