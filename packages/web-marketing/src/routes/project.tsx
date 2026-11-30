@@ -298,7 +298,7 @@ function Screenshots({ project }: { project: ProjectEntry }) {
 			{!rest.isEmpty() && (
 				<ul
 					aria-label="More screenshots"
-					className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:mx-0 sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0"
+					className="-mx-4 flex touch-manipulation snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:mx-0 sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0"
 				>
 					{rest.map((shot, index) => (
 						<li
