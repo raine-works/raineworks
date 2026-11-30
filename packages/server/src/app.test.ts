@@ -109,9 +109,33 @@ describe('the contact form', () => {
 	});
 
 	test('refuses a body over the limit before reading it', async () => {
-		const response = await post(JSON.stringify({ name: 'Ada', email: 'ada@example.com', message: 'x'.repeat(20_000) }));
+		const response = await post(JSON.stringify({ name: 'Ada', email: 'ada@example.com', message: 'x'.repeat(40_000) }));
 		expect(response.status).toBe(413);
 		expect(await response.json()).toMatchObject({ error: { code: 'payload_too_large' } });
+	});
+
+	test('takes the longest message the rules allow, however JSON writes its characters', async () => {
+		// 5,000 characters, each three bytes in UTF-8 or six escaped: well past the byte count of 5,000 ASCII ones.
+		for (const body of [
+			JSON.stringify({ name: 'Ada', email: 'ada@example.com', message: '漢'.repeat(5000) }),
+			`{"name":"Ada","email":"ada@example.com","message":"${'\\u6f22'.repeat(5000)}"}`,
+		]) {
+			expect((await post(body)).status).toBe(202);
+		}
+	});
+
+	test('refuses a name or address with a line break in it, which would become a header once emailed', async () => {
+		const name = await post(
+			JSON.stringify({ name: 'Ada\r\nBcc: x@example.com', email: 'ada@example.com', message: 'Hi' }),
+		);
+		expect(name.status).toBe(400);
+		expect(await name.json()).toMatchObject({
+			error: { details: { name: ['Your name can’t have line breaks in it.'] } },
+		});
+		const lines = await post(
+			JSON.stringify({ name: 'Ada', email: 'ada@example.com', message: 'Line one\nLine two\tend' }),
+		);
+		expect(lines.status).toBe(202);
 	});
 });
 
