@@ -48,8 +48,8 @@ previews (Slack, iMessage, X, LinkedIn) see each page for what it is.
   the stylesheet and fonts. The router is marked server-rendered (`router.ssr`) so the tree it hydrates is the one
   that was rendered.
 - **What the server and the browser render must match.** Read browser state in effects or through
-  `useSyncExternalStore` with a server snapshot (`useTheme`); something that can't match (the footer's year) takes
-  `suppressHydrationWarning`. Live data (the projects, `GET /api/projects`) loads in the browser, in place of
+  `useSyncExternalStore` with a server snapshot (`useTheme`; the footer's year, the build's while hydrating, then the
+  current one). Not `suppressHydrationWarning`: React keeps the server's text, so it never changes. Live data (the projects, `GET /api/projects`) loads in the browser, in place of
   placeholders the same size, so nothing moves when it arrives.
 
 Check it with Lighthouse against a production build (`bun run build:web`, then the server with
