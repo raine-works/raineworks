@@ -426,6 +426,71 @@ export const projectPages: Record<string, ProjectPage> = {
 			},
 		],
 	},
+	'ma-song-recognition': {
+		overview: [
+			'Song Recognition is a Music Assistant community provider, not a Home Assistant integration. It names the song playing on a turntable or any other live line-in input that has no metadata of its own, and shows its title, artist, album and cover art on every Music Assistant player of that input.',
+			'Every so often it sends a 10-second sample of the input’s audio to a recognition service: Shazam by default, which is free and needs no account, or your own ACRCloud project. It never stores the audio.',
+			'It’s a companion to the ESP32-A1S Sendspin source, the firmware that streams a turntable into Music Assistant: both are about vinyl in Music Assistant. It follows any live source that allows audio analysis.',
+		],
+		highlights: [
+			{
+				title: 'Names what’s playing',
+				text: 'Title, artist, album and cover art show on every Music Assistant player of the input, about 10 seconds into a song.',
+			},
+			{
+				title: 'Shazam or ACRCloud',
+				text: 'Shazam is the default, free and with no account, through the unofficial API its app uses. ACRCloud is an official service with a project of your own and a free trial.',
+			},
+			{
+				title: 'Listens when it needs to',
+				text: 'It counts seconds of the source’s audio, notices the gaps between tracks, and waits for a song to end before asking again, so a side of a record costs about one request per track with ACRCloud.',
+			},
+			{
+				title: 'Gentle on the services',
+				text: 'It sends at most one request every 10 seconds across all sources, and holds back for as long as a service asks when it answers with a rate limit.',
+			},
+			{
+				title: 'Private by design',
+				text: 'Nothing is written to disk. Only the chosen service gets a sample, and with Shazam it’s a fingerprint computed from the audio, not the audio itself.',
+			},
+			{
+				title: 'Never overrides metadata',
+				text: 'A source that reports its own metadata is left alone, and streaming inputs such as AirPlay or Spotify Connect aren’t followed at all.',
+			},
+		],
+		sections: [
+			{
+				heading: 'Getting started',
+				body: [
+					'You need Music Assistant and a live source that allows audio analysis, such as the ESP32-A1S Sendspin source with a turntable.',
+				],
+				points: [
+					'As a Music Assistant administrator, enable the community catalog in the Marketplace and install Song Recognition from it.',
+					'Add the provider. Shazam needs nothing more; for ACRCloud, enter your project’s host, access key and access secret.',
+					'Play your turntable’s source. About 10 seconds into a song, its title shows on the player.',
+				],
+			},
+			{
+				heading: 'How it works',
+				body: [
+					'Song Recognition is an audio analysis provider. While a live source plays, Music Assistant hands it one second of audio at a time. It mixes them to mono at 16 kHz, keeps the last 10 seconds, and a schedule decides when to send them.',
+					'It shows the title, artist and album the service names, and cover art: Shazam’s own, or for ACRCloud, the cover of the same song found in your own music providers.',
+				],
+				points: [
+					'The first sample goes out once 10 seconds of sound have been heard, and the next after a gap between tracks.',
+					'A song with a known length is checked again just after it should have ended. Without one, it’s checked again about a minute later.',
+					'When nothing is recognised it tries again after 20, 40, 60 and then every 120 seconds.',
+				],
+			},
+			{
+				heading: 'Good to know',
+				body: [
+					'Shazam has no public API, so the provider uses the one Shazam’s app uses, which can change or stop working without notice, and using it may be against Shazam’s terms. Whether to use it is your decision; ACRCloud is the official alternative.',
+					'A song stays on the player after a side ends, until the next one is recognised or the source stops.',
+				],
+			},
+		],
+	},
 	'ha-everscent': {
 		overview: [
 			'EverScent for Home Assistant is an unofficial integration for EverScent whole-home HVAC scent diffusers. It talks to the same cloud API the EverScent mobile app uses, so you can see and control your diffuser from Home Assistant.',

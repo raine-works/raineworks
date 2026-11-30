@@ -22,6 +22,7 @@ export const DOCS_SOURCES = {
 	'ha-warden': { repo: 'ha-warden', branch: 'master', dir: 'docs' },
 	'ha-gitops': { repo: 'ha-gitops', branch: 'master', dir: 'docs' },
 	'sendspin-a1s-source': { repo: 'sendspin-a1s-source', branch: 'master', dir: 'docs' },
+	'ma-song-recognition': { repo: 'ma-song-recognition', branch: 'master', dir: 'docs' },
 	raineworks: { repo: 'raineworks', branch: 'master', dir: 'docs' },
 	dotfiles: { repo: '.dotfiles', branch: 'master', dir: 'docs' },
 	'devcontainer-features': { repo: 'devcontainer-features', branch: 'master', dir: 'docs' },

@@ -122,6 +122,16 @@ export const projects: ProjectEntry[] = [
 			'ESPHome firmware that turns the Ai-Thinker ESP32-A1S Audio Kit into an encrypted Sendspin line-in source for Music Assistant and multi-room speaker groups.',
 	},
 	{
+		repo: 'ma-song-recognition',
+		slug: 'ma-song-recognition',
+		title: 'Song Recognition for Music Assistant',
+		summary:
+			'A Music Assistant provider that names the song playing on a turntable or other live input without metadata, and shows its title, artist, album and cover art.',
+		logo: 'assets/logo.png',
+		disclaimer:
+			'Not affiliated with, authorized or endorsed by the Music Assistant project, the Open Home Foundation, Shazam or ACRCloud. Their names and logos are their owners’.',
+	},
+	{
 		repo: 'ha-everscent',
 		slug: 'ha-everscent',
 		title: 'EverScent for Home Assistant',
