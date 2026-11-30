@@ -23,7 +23,7 @@ await Bun.write(
 );
 await Bun.write(
 	join(zoneDir, 'projects/ha-dashboards/docs/index.html'),
-	'<!doctype html><html><head><title>Docs · raineworks</title></head><body><div id="root"><h1>Docs shell</h1></div></body></html>',
+	'<!doctype html><html><head><title>Docs · raineworks</title><link rel="canonical" href="https://raineworks.com/projects/ha-dashboards/docs" /><meta property="og:url" content="https://raineworks.com/projects/ha-dashboards/docs" /></head><body><div id="root"><h1>Docs shell</h1></div></body></html>',
 );
 await Bun.write(
 	join(zoneDir, '404.html'),
@@ -251,6 +251,28 @@ describe('the docs', () => {
 			expect(await response.text()).toContain('Docs shell');
 		}
 		expect((await get('/projects/ha-grok/docs/installation')).status).toBe(404);
+	});
+
+	test('are only the names a docs page can have: any other path under the docs is the 404', async () => {
+		for (const path of [
+			'/projects/ha-dashboards/docs/a/b/c',
+			'/projects/ha-dashboards/docs/Bad_Page',
+			'/projects/ha-dashboards/docs/reference/modules/extra',
+		]) {
+			expect({ path, status: (await get(path)).status }).toEqual({ path, status: 404 });
+		}
+	});
+
+	test('each say they are their own page, not the docs index, to search engines and link previews', async () => {
+		const page = await (await get('/projects/ha-dashboards/docs/reference/modules')).text();
+		expect(page).toContain(
+			'<link rel="canonical" href="https://raineworks.com/projects/ha-dashboards/docs/reference/modules"',
+		);
+		expect(page).toContain(
+			'<meta property="og:url" content="https://raineworks.com/projects/ha-dashboards/docs/reference/modules"',
+		);
+		const index = await (await get('/projects/ha-dashboards/docs')).text();
+		expect(index).toContain('<link rel="canonical" href="https://raineworks.com/projects/ha-dashboards/docs"');
 	});
 });
 

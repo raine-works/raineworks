@@ -5,7 +5,7 @@
  * /healthz, /readyz            probes
  * /api/articles                Raine's articles on X (lib/x; cached an hour; `enabled: false` without X_BEARER_TOKEN)
  * /api/build                   the build a zone is serving, for its update check (lib/spa)
- * /api/docs                   a project's documentation, rendered from its repository (lib/docs; cached five minutes)
+ * /api/docs/<project>         a project's documentation, rendered from its repository (lib/docs; cached five minutes)
  * /api/contact                 the contact form (POST; acknowledged, not yet stored or delivered)
  * /api/projects                Raine's projects: repositories tagged `raineworks` on GitHub (lib/github; cached ten minutes)
  * /api/openapi.json            OpenAPI 3.1 document of every /api route (lib/openapi; cached publicly an hour)
@@ -44,10 +44,11 @@ export const api = new Hono()
 
 /**
  * A project's documentation pages (`/projects/<slug>/docs/<page>`) come from its repository, so the build can't list
- * them: each is served the prerendered docs index of its project, which hydrates as the page and loads it.
+ * them: each is served the prerendered docs index of its project, which hydrates as the page and loads it. Only a name
+ * a docs page can have (`DOCS_PAGE_PATTERN`, `@raineworks/tools/docs`) gets it; any other path is the 404.
  */
 const PAGE_SHELLS: readonly PageShell[] = [
-	{ match: /^projects\/([a-z0-9-]+)\/docs\/.+$/, file: 'projects/$1/docs/index.html' },
+	{ match: /^projects\/([a-z0-9-]+)\/docs\/[a-z0-9-]+(?:\/[a-z0-9-]+)?$/, file: 'projects/$1/docs/index.html' },
 ];
 
 /** Browser features no zone uses, denied outright. Turn one on here when a zone needs it. */
