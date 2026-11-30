@@ -1,13 +1,19 @@
 /**
- * `POST /api/contact`: the contact form (`web-marketing`'s `/contact`). A submission is validated and acknowledged
- * with a 202; it isn't stored or delivered yet. The body is capped at `MAX_BODY_BYTES` before it's read. The rules
- * are `@raineworks/tools/contact`'s, the ones the form checks before it sends, and the ones the API's document shows.
+ * `POST /api/contact`: the contact form (`web-marketing`'s `/contact`, and the SSH app's). A valid submission is
+ * stored (`contact_messages`), with the address and browser it came from, for admin's inbox (`/admin/messages`), and
+ * acknowledged with a 202. Each address may send {@link CONTACT_LIMIT} a window (429 after). The body is capped at
+ * `MAX_BODY_BYTES` before it's read. The rules are `@raineworks/tools/contact`'s, the ones the form checks before it
+ * sends, and the ones the API's document shows.
  *
  * @module routers/contact
  */
 
+import { database } from '@raineworks/server/lib/db';
 import { errorBody, errorResponse, invalidRequest, jsonResponse } from '@raineworks/server/lib/openapi';
+import { CONTACT_LIMIT, rateLimit, rateLimited } from '@raineworks/server/lib/rate-limit';
+import { clientIp, userAgent } from '@raineworks/server/lib/request';
 import { validate } from '@raineworks/server/lib/validate';
+import type { AppEnv } from '@raineworks/server/types';
 import { contactSchema } from '@raineworks/tools/contact';
 import { Hono } from 'hono';
 import { describeRoute } from 'hono-openapi';
@@ -23,16 +29,17 @@ export const receivedSchema = z
 	.meta({ description: 'The message was accepted.' });
 
 /** Mounted at `/api/contact`. */
-export const contactRouter = new Hono().post(
+export const contactRouter = new Hono<AppEnv>().post(
 	'/',
 	describeRoute({
 		operationId: 'sendContactMessage',
 		summary: 'Send a message',
-		description: `The contact form's message to Raine. Each field is trimmed, required and capped (\`name\` 200 characters, \`email\` 320, \`message\` 5,000); the body is refused over ${MAX_BODY_BYTES.toLocaleString('en')} bytes before it's read. Accepted messages are acknowledged with a 202; they aren't stored or delivered yet.`,
+		description: `The contact form's message to Raine. Each field is trimmed, required and capped (\`name\` 200 characters, \`email\` 320, \`message\` 5,000); the body is refused over ${MAX_BODY_BYTES.toLocaleString('en')} bytes before it's read. Accepted messages are stored for admin's inbox and acknowledged with a 202. Each address may send ${CONTACT_LIMIT.limit} every ${CONTACT_LIMIT.windowMs / 60_000} minutes.`,
 		responses: {
 			202: jsonResponse('Accepted.', receivedSchema),
 			400: invalidRequest,
 			413: errorResponse(`The body is over ${MAX_BODY_BYTES.toLocaleString('en')} bytes.`, 'payload_too_large'),
+			429: rateLimited,
 			500: errorResponse('Something went wrong on the server.', 'internal_error'),
 		},
 	}),
@@ -46,7 +53,11 @@ export const contactRouter = new Hono().post(
 				413,
 			),
 	}),
+	rateLimit(CONTACT_LIMIT),
 	validate('json', contactSchema),
-	// Not stored or delivered yet: once there's somewhere for it to go, it goes through a queue, never from here.
-	(c) => c.json({ received: true } as const, 202),
+	async (c) => {
+		const { name, email, message } = c.req.valid('json');
+		await database().messages.create({ name, email, message, ipAddress: clientIp(c), userAgent: userAgent(c) });
+		return c.json({ received: true } as const, 202);
+	},
 );

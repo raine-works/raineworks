@@ -7,6 +7,7 @@
  * | `set(key, value, ttlMs)` | upsert with a fresh expiry |
  * | `get(key)` | read, if it hasn't expired |
  * | `consume(key)` | read and delete in one statement: **the** way to use a one-time value (a SAML request id) |
+ * | `claim(key, value, ttlMs)` | store only if nothing live is there, in one statement: remember a value is used |
  * | `bumpCounter(key, windowMs)` | a fixed-window counter in one upsert (rate limits); an expired window restarts |
  * | `remove(key)` / `prune()` | delete one / sweep everything expired |
  *
@@ -15,6 +16,7 @@
 
 import type { Counter } from '@raineworks/database/contracts/core';
 import { type BunSql, first } from '@raineworks/database/queries/common';
+import '@raineworks/tools/prototypes';
 
 /** The cache's queries, bound to `sql`. */
 export function createCacheQueries(sql: BunSql) {
@@ -66,6 +68,21 @@ export function createCacheQueries(sql: BunSql) {
 			`;
 			if (!row) throw new Error('The counter wasn’t written.');
 			return row;
+		},
+
+		/**
+		 * Stores `value` under `key` for `ttlMs` only if nothing live is there, in one statement; resolves to whether it
+		 * did. Of callers racing to claim the same key, exactly one gets `true` (a SAML assertion's id: used once).
+		 */
+		async claim(key: string, value: unknown, ttlMs: number): Promise<boolean> {
+			const rows = await sql`
+				INSERT INTO core.cache (key, value, expires_at)
+				VALUES (${key}, ${JSON.stringify(value)}::text::jsonb, NOW() + ${ttlMs} * INTERVAL '1 millisecond')
+				ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, expires_at = EXCLUDED.expires_at
+					WHERE core.cache.expires_at <= NOW()
+				RETURNING key
+			`;
+			return !rows.isEmpty();
 		},
 
 		/** Deletes `key`. */

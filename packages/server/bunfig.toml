@@ -1,3 +1,5 @@
-# `bun test` in this package: tests run under `NODE_ENV=test` (`.env.test`), so `lib/env` loads no developer settings.
+# `bun test` in this package: tests run under `NODE_ENV=test` (`.env.test`), so `lib/env` loads no developer settings,
+# against the test database, emptied and migrated afresh before any test runs.
 [test]
 coverage = false
+preload = ["@raineworks/database/test/preload"]

@@ -16,6 +16,8 @@
 		"typecheck": "bun check"
 	},
 	"dependencies": {
+		"@node-saml/node-saml": "catalog:",
+		"@raineworks/database": "workspace:*",
 		"@raineworks/tools": "workspace:*",
 		"hono": "catalog:",
 		"hono-openapi": "catalog:",
@@ -23,6 +25,7 @@
 	},
 	"devDependencies": {
 		"@raineworks/tsconfig": "workspace:*",
-		"@types/bun": "catalog:dev"
+		"@types/bun": "catalog:dev",
+		"xml-crypto": "catalog:dev"
 	}
 }

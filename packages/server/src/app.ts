@@ -3,10 +3,14 @@
  *
  * ```
  * /healthz, /readyz            probes
+ * /api/admin/*                 the back office (`web-admin`): messages, activity, status, caches, the announcement
+ *                              (routers/admin; a signed-in admin only, middleware/admin)
+ * /api/announcement            the notice for every page of the site (routers/announcement; kept 30 seconds)
+ * /api/auth/*                  signing in to admin with SAML and out again (routers/auth, lib/saml, lib/session)
  * /api/articles                Raine's articles on X (lib/x; cached an hour; `enabled: false` without X_BEARER_TOKEN)
  * /api/build                   the build a zone is serving, for its update check (lib/spa)
  * /api/docs                   a project's documentation, rendered from its repository (lib/docs; cached five minutes)
- * /api/contact                 the contact form (POST; acknowledged, not yet stored or delivered)
+ * /api/contact                 the contact form (POST; stored for admin, rate limited by address)
  * /api/projects                Raine's projects: repositories tagged `raineworks` on GitHub (lib/github; cached ten minutes)
  * /api/openapi.json            OpenAPI 3.1 document of every /api route (lib/openapi; cached publicly an hour)
  * /api/*                       anything else under /api: a JSON 404
@@ -24,19 +28,27 @@ import { specFor } from '@raineworks/server/lib/openapi';
 import { articlesFeed } from '@raineworks/server/lib/rss';
 import { type PageShell, serveSpa } from '@raineworks/server/lib/spa';
 import { articles, ARTICLES_TTL_MS, articlesEnabled } from '@raineworks/server/lib/x';
+import { adminRouter } from '@raineworks/server/routers/admin';
+import { announcementRouter } from '@raineworks/server/routers/announcement';
 import { articlesRouter } from '@raineworks/server/routers/articles';
+import { authRouter } from '@raineworks/server/routers/auth';
 import { buildRouter } from '@raineworks/server/routers/build';
 import { contactRouter } from '@raineworks/server/routers/contact';
 import { docsRouter } from '@raineworks/server/routers/docs';
 import { healthRouter } from '@raineworks/server/routers/health';
 import { projectsRouter } from '@raineworks/server/routers/projects';
+import type { AppEnv } from '@raineworks/server/types';
 import { type Context, Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
+import { requestId } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
 
 /** Every `/api` route. Chained so an RPC client can infer request/response types. */
-export const api = new Hono()
+export const api = new Hono<AppEnv>()
+	.route('/admin', adminRouter)
+	.route('/announcement', announcementRouter)
 	.route('/articles', articlesRouter)
+	.route('/auth', authRouter)
 	.route('/build', buildRouter)
 	.route('/contact', contactRouter)
 	.route('/docs', docsRouter)
@@ -69,15 +81,20 @@ const PERMISSIONS_POLICY = {
 };
 
 /** The `/api`-mounted tree — the `hc<AppType>` type root. */
-const typedApp = new Hono().route('/api', api);
+const typedApp = new Hono<AppEnv>().route('/api', api);
 /** Every `/api` route with its input and output types. */
 export type AppType = typeof typedApp;
 
 /** Builds the whole app: probes, headers, `/api` and the zones. A new instance per call, so tests get their own. */
 export function createApp() {
-	const app = new Hono();
+	const app = new Hono<AppEnv>();
 
 	app.route('/', healthRouter);
+
+	// Every request gets an id, sent back as `X-Request-Id` and kept with what admin did (`lib/activity`), so a report
+	// of a failure can be matched to its log line. A client's own is kept only when it's word characters, `-` and `=`,
+	// at most 64 (Hono's check): nothing in it can break a log line.
+	app.use('*', requestId({ limitLength: 64 }));
 
 	app.use(
 		'*',

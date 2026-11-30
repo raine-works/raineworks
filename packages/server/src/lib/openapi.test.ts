@@ -19,7 +19,10 @@ interface Spec {
 				tags?: string[];
 				parameters?: { name: string; in: string; required?: boolean; schema: { enum?: string[] } }[];
 				requestBody?: { content: Record<string, { schema: JsonSchema }> };
-				responses: Record<string, { description: string; content?: Record<string, { schema: JsonSchema }> }>;
+				responses: Record<
+					string,
+					{ description: string; content?: Record<string, { schema: JsonSchema }>; headers?: Record<string, unknown> }
+				>;
 			}
 		>
 	>;
@@ -40,13 +43,35 @@ describe('the OpenAPI document', () => {
 		expect(spec.openapi).toStartWith('3.1');
 		expect(spec.info).toMatchObject({ title: 'raineworks API', version: '2026.11.1 (abc1234)' });
 		expect(Object.keys(spec.paths).sort()).toEqual([
+			'/api/admin/activity',
+			'/api/admin/announcement',
+			'/api/admin/caches/{cache}/clear',
+			'/api/admin/messages',
+			'/api/admin/messages/{id}',
+			'/api/admin/overview',
+			'/api/admin/status',
+			'/api/announcement',
 			'/api/articles',
+			'/api/auth/saml/acs',
+			'/api/auth/saml/metadata',
+			'/api/auth/saml/sign-in',
+			'/api/auth/session',
+			'/api/auth/sign-out',
 			'/api/build',
 			'/api/contact',
 			'/api/docs/{project}',
 			'/api/projects',
 		]);
-		expect(spec.tags.map(({ name }) => name)).toEqual(['Articles', 'Build', 'Contact', 'Docs', 'Projects']);
+		expect(spec.tags.map(({ name }) => name)).toEqual([
+			'Admin',
+			'Announcement',
+			'Articles',
+			'Auth',
+			'Build',
+			'Contact',
+			'Docs',
+			'Projects',
+		]);
 		expect(spec.paths['/api/contact']?.post?.tags).toEqual(['Contact']);
 		expect(tagOf('/api/contact/{id}')).toBe('Contact');
 	});
@@ -57,8 +82,35 @@ describe('the OpenAPI document', () => {
 				expect(operation.operationId, `${method} ${path}`).toBeString();
 				expect(operation.summary, `${method} ${path}`).toBeString();
 				for (const [status, response] of Object.entries(operation.responses)) {
-					expect(response.description, `${method} ${path} ${status}`).not.toBeEmpty();
-					expect(response.content?.['application/json']?.schema, `${method} ${path} ${status}`).toBeDefined();
+					const where = `${method} ${path} ${status}`;
+					expect(response.description, where).not.toBeEmpty();
+					// A redirect has no body: it says where it goes. Everything else has a body, JSON unless it can't be.
+					if (status.startsWith('3')) expect(response.headers?.Location, where).toBeDefined();
+					else expect(Object.values(response.content ?? {})[0]?.schema, where).toBeDefined();
+				}
+			}
+		}
+	});
+
+	test('every admin route says it needs a signed-in admin, and every one that changes something, the site’s origin', () => {
+		for (const [path, item] of Object.entries(spec.paths)) {
+			if (!path.startsWith('/api/admin/')) continue;
+			for (const [method, operation] of Object.entries(item)) {
+				expect(Object.keys(operation.responses), `${method} ${path}`).toContain('401');
+				if (method !== 'get') expect(Object.keys(operation.responses), `${method} ${path}`).toContain('403');
+			}
+		}
+	});
+
+	test('only a route a browser navigates to redirects, and only SAML’s metadata isn’t JSON', () => {
+		for (const [path, item] of Object.entries(spec.paths)) {
+			for (const [method, operation] of Object.entries(item)) {
+				for (const [status, response] of Object.entries(operation.responses)) {
+					if (status.startsWith('3')) expect(path, `${method} ${path} ${status}`).toStartWith('/api/auth/saml/');
+					const types = Object.keys(response.content ?? {});
+					if (path !== '/api/auth/saml/metadata') {
+						for (const type of types) expect(type, `${method} ${path} ${status}`).toBe('application/json');
+					}
 				}
 			}
 		}
@@ -70,7 +122,13 @@ describe('the OpenAPI document', () => {
 		expect(body?.properties?.name?.maxLength).toBe(200);
 		expect(body?.properties?.email?.maxLength).toBe(320);
 		expect(body?.properties?.message?.maxLength).toBe(5000);
-		expect(Object.keys(spec.paths['/api/contact']?.post?.responses ?? {}).sort()).toEqual(['202', '400', '413', '500']);
+		expect(Object.keys(spec.paths['/api/contact']?.post?.responses ?? {}).sort()).toEqual([
+			'202',
+			'400',
+			'413',
+			'429',
+			'500',
+		]);
 	});
 
 	test('an error is documented as the body every refusal shares, with its exact code', () => {

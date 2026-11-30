@@ -9,16 +9,11 @@
 
 import { join } from 'node:path';
 
+import { databaseUrlSchema } from '@raineworks/database/url';
 import { baseEnvSchema, loadEnvFiles, parseEnv } from '@raineworks/tools/env';
 import { z } from 'zod';
 
 loadEnvFiles(join(import.meta.dir, '..'));
-
-/** A PostgreSQL connection URL. */
-export const databaseUrlSchema = z
-	.string()
-	.trim()
-	.regex(/^postgres(?:ql)?:\/\//, 'A PostgreSQL URL starts with postgres:// or postgresql://.');
 
 /** The settings: the database to migrate (as its owner), and the tests' own. */
 export const envSchema = baseEnvSchema.extend({

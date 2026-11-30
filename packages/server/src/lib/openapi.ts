@@ -40,6 +40,9 @@ export const errorBody = (...codes: [string, ...string[]]) =>
 /** One documented response, as `describeRoute` takes it. */
 type Response = NonNullable<DescribeRouteOptions['responses']>[string];
 
+/** One documented response, for a module that exports its own (`rateLimited`, `unauthorized`). */
+export type RouteResponse = Response;
+
 /** A JSON response: its description and its body's schema. */
 export const jsonResponse = (description: string, schema: ZodType): Response => ({
 	description,
@@ -49,6 +52,21 @@ export const jsonResponse = (description: string, schema: ZodType): Response => 
 /** An error response: its description, and the codes it can carry. */
 export const errorResponse = (description: string, ...codes: [string, ...string[]]): Response =>
 	jsonResponse(description, errorBody(...codes));
+
+/**
+ * A redirect: no body, and where to go in its `Location` header. Only for routes a browser navigates to (signing in
+ * to admin), never one code calls: those answer with JSON.
+ */
+export const redirectResponse = (description: string): Response => ({
+	description,
+	headers: { Location: { description: 'Where the browser goes next.', schema: { type: 'string' } } },
+});
+
+/** A body that isn't JSON (SAML's metadata is XML): its media type, and that it's text. */
+export const textResponse = (description: string, mediaType: string): Response => ({
+	description,
+	content: { [mediaType]: { schema: { type: 'string' } } },
+});
 
 /** The 400 every validated route can give: a request the schema refused, saying which field and why. */
 export const invalidRequest: Response = errorResponse(

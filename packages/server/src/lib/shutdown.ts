@@ -17,8 +17,19 @@ let shuttingDown = false;
 /** Whether a shutdown has begun: `/readyz` fails from then on. */
 export const isShuttingDown = (): boolean => shuttingDown;
 
-/** Stops `server` gracefully on SIGINT / SIGTERM, after serving `drainMs` longer with readiness failing. */
-export function registerGracefulShutdown({ server, drainMs }: { server: Server<unknown>; drainMs: number }): void {
+/**
+ * Stops `server` gracefully on SIGINT / SIGTERM, after serving `drainMs` longer with readiness failing, then runs
+ * `onStopped` (closing the database's pool once no request is left to use it).
+ */
+export function registerGracefulShutdown({
+	server,
+	drainMs,
+	onStopped,
+}: {
+	server: Server<unknown>;
+	drainMs: number;
+	onStopped?: () => Promise<void>;
+}): void {
 	const stop = async (signal: string) => {
 		if (shuttingDown) {
 			console.error(`${signal} again: exiting now`);
@@ -34,7 +45,9 @@ export function registerGracefulShutdown({ server, drainMs }: { server: Server<u
 		await Bun.sleep(drainMs);
 		const { error } = await server.stop().tryCatch();
 		if (error) console.error('Stopping the server failed', error);
-		process.exit(error ? 1 : 0);
+		const { error: closing } = onStopped ? await onStopped().tryCatch() : { error: null };
+		if (closing) console.error('Closing up after the server failed', closing);
+		process.exit(error || closing ? 1 : 0);
 	};
 	process.on('SIGINT', () => void stop('SIGINT'));
 	process.on('SIGTERM', () => void stop('SIGTERM'));

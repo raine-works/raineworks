@@ -1,3 +1,7 @@
+/// <reference path="../sql.d.ts" />
+// The `.sql` declaration travels with this module, so a project that type-checks it from another package (the server)
+// knows what importing one gives.
+
 /**
  * Every migration, in the order they apply, as text: imported rather than read from disk, so whatever bundles them
  * (the server's standalone binary) carries them. A new migration is a new `NNNN_name.sql` here and in this list

@@ -26,6 +26,13 @@ describe('the cache', () => {
 		expect(await db.cache.consume('stale')).toBeNull();
 	});
 
+	test('lets exactly one of the callers racing for a key claim it, and claims it again once it has expired', async () => {
+		const claims = await Promise.all(Array.from({ length: 5 }, () => db.cache.claim('assertion', true, 60_000)));
+		expect(claims.filter(Boolean)).toHaveLength(1);
+		await expire('assertion');
+		expect(await db.cache.claim('assertion', true, 60_000)).toBe(true);
+	});
+
 	test('counts in fixed windows, concurrent bumps never losing a count, and restarts once one ends', async () => {
 		const counts = await Promise.all(Array.from({ length: 10 }, () => db.cache.bumpCounter('n', 60_000)));
 		expect(counts.map(({ count }) => count).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
