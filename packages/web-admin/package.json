@@ -1,0 +1,32 @@
+{
+	"name": "@raineworks/web-admin",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "bun scripts/build.ts",
+		"dev": "bun scripts/build.ts --watch",
+		"test": "bun test",
+		"typecheck": "bun check"
+	},
+	"dependencies": {
+		"@raineworks/api": "workspace:*",
+		"@raineworks/tools": "workspace:*",
+		"@raineworks/ui": "workspace:*",
+		"@tanstack/react-query": "catalog:",
+		"@tanstack/react-router": "catalog:",
+		"lucide-react": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"sonner": "catalog:",
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@raineworks/server": "workspace:*",
+		"@raineworks/tsconfig": "workspace:*",
+		"@types/bun": "catalog:dev",
+		"@types/react": "catalog:dev",
+		"@types/react-dom": "catalog:dev",
+		"bun-plugin-tailwind": "catalog:dev",
+		"tailwindcss": "catalog:dev"
+	}
+}

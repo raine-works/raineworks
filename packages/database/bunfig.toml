@@ -1,0 +1,5 @@
+# `bun test` in this package: tests run under `NODE_ENV=test` (`.env.test`) against the test database, emptied and
+# migrated afresh by the preload before any test runs (`src/test/preload.ts`).
+[test]
+coverage = false
+preload = ["./src/test/preload.ts"]

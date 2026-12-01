@@ -26,6 +26,16 @@ const NOT_FOUND_PATH = '/__not-found__';
 /** The 404's head: the zone's not-found page says the rest. */
 const NOT_FOUND_HEAD: PageHead = { title: 'Page not found', description: SITE_DESCRIPTION, noindex: true };
 
+/**
+ * `path` (a route's, inside the zone) as the browser has it: under the zone's basepath (`/messages` in the zone at
+ * `/admin` is `/admin/messages`), which is what the router matches. The zone's home is its basepath with a trailing
+ * slash (`/admin/`): that's what TanStack Router matches to its `/` route, and where the server sends `/admin`.
+ */
+export function inZone(basepath: string | undefined, path: string): string {
+	const base = basepath?.replace(/\/+$/, '') ?? '';
+	return base.isEmpty() ? path : `${base}${path}`;
+}
+
 /** Renders `path` with `router`, which is left there; `pageHead` for a page of a route with parameters. */
 async function renderPath(
 	router: AnyRouter,
@@ -33,13 +43,16 @@ async function renderPath(
 	image: string | undefined,
 	pageHead?: PageHead,
 ): Promise<PrerenderedPage> {
-	router.update({ ...router.options, history: createMemoryHistory({ initialEntries: [path] }) });
+	router.update({
+		...router.options,
+		history: createMemoryHistory({ initialEntries: [inZone(router.options.basepath, path)] }),
+	});
 	await router.load();
 	const markup = renderToString(<ZoneRoot router={router} />);
 	const found = path !== NOT_FOUND_PATH;
 	const head = found ? (pageHead ?? router.state.matches.at(-1)?.staticData.head) : NOT_FOUND_HEAD;
 	if (!head) throw new Error(`The route at ${path} has no staticData.head: give it a title and description.`);
-	const url = found ? new URL(`${router.options.basepath?.replace(/\/$/, '') ?? ''}${path}`, SITE_URL).href : null;
+	const url = found ? new URL(inZone(router.options.basepath, path), SITE_URL).href : null;
 	return {
 		path,
 		status: found ? 200 : 404,

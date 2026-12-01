@@ -105,6 +105,10 @@ and Geist Mono. The brand is monochrome, like the logo, with one accent: a gradi
   them all from `blocks/brand`, with Chrome, and the site's favicons and home-screen icon with them; run it again when
   the logo or the accent changes. `bun run wallpapers` draws `brand/wallpapers/` the same way: three dark designs
   (halo, storm, eclipse) for phones and desktops, at each screen's exact size.
+- **Announcement:** `blocks/announcement` is the notice admin sets for every page (`@raineworks/tools/announcement`):
+  the site floats it over the bottom of the page (`web-marketing`'s `components/site-announcement`, loaded in the
+  browser, dismissible per announcement), so nothing moves when it arrives; admin shows the same bar as its preview.
+  Its edge is its tone's status colour, never the brand.
 - **Theme:** light, dark or the system's (`hooks/use-theme`, stored in `localStorage` through `lib/browser-storage`,
   applied as `.dark` on `<html>`), chosen from `blocks/theme-toggle`.
 - **ui-sdk** gives the behaviour of the theme menu and the phone menu (focus, keys, dismissal, swipe); they're styled

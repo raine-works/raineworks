@@ -49,7 +49,22 @@ export const portSchema = z.coerce.number().int().min(0).max(65_535);
 export type BaseEnv = z.infer<typeof baseEnvSchema>;
 
 /**
- * Parses and validates environment variables against a given Zod schema.
+ * The environment without its blank settings: a setting set to nothing (or only spaces) is unset, so it gets its
+ * default. A platform that passes every variable it knows of (Dokploy's compose, `PORT=${PORT:-}`) passes an empty
+ * string for one it has no value for, and `''` would otherwise fail a setting's rules, or worse pass them (`PORT=''`
+ * coerces to `0`: a random port).
+ */
+export function withoutBlanks(rawEnv: Record<string, string | undefined>): Record<string, string> {
+	const kept: Record<string, string> = {};
+	for (const [name, value] of Object.entries(rawEnv)) {
+		if (value !== undefined && value.trim() !== '') kept[name] = value;
+	}
+	return kept;
+}
+
+/**
+ * Parses and validates environment variables against a given Zod schema. Blank settings are unset
+ * ({@link withoutBlanks}).
  *
  * @param schema - The Zod schema to validate against.
  * @param rawEnv - Optional raw environment dictionary (defaults to `Bun.env`).
@@ -59,5 +74,5 @@ export function parseEnv<T extends z.ZodTypeAny>(
 	schema: T,
 	rawEnv: Record<string, string | undefined> = Bun.env,
 ): z.infer<T> {
-	return schema.parse(rawEnv);
+	return schema.parse(withoutBlanks(rawEnv));
 }

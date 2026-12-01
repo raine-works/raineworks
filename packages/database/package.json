@@ -1,0 +1,23 @@
+{
+	"name": "@raineworks/database",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./migrations/*.sql": "./src/migrations/*.sql",
+		"./*": "./src/*.ts"
+	},
+	"scripts": {
+		"migrate": "bun scripts/migrate.ts",
+		"test": "bun test",
+		"typecheck": "bun check"
+	},
+	"dependencies": {
+		"@raineworks/tools": "workspace:*",
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@raineworks/tsconfig": "workspace:*",
+		"@types/bun": "catalog:dev"
+	}
+}

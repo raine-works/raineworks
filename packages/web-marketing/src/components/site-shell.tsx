@@ -16,6 +16,7 @@ import { CoffeeButton } from '@raineworks/web-marketing/components/coffee-button
 import { clientYear, serverYear, subscribeNever } from '@raineworks/web-marketing/components/copyright-year';
 import { MobileNav } from '@raineworks/web-marketing/components/mobile-nav';
 import { useNavLinks } from '@raineworks/web-marketing/components/nav';
+import { SiteAnnouncement } from '@raineworks/web-marketing/components/site-announcement';
 import { SocialLinks } from '@raineworks/web-marketing/components/social-links';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useSyncExternalStore } from 'react';
@@ -88,6 +89,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 					</div>
 				</div>
 			</footer>
+			<SiteAnnouncement />
 		</div>
 	);
 }

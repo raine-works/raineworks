@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -33,9 +33,24 @@ await Bun.write(join(zoneDir, 'sitemap.xml'), '<?xml version="1.0"?><urlset></ur
 await Bun.write(join(zoneDir, 'chunk-abcdefgh.js'), 'console.log("hello");');
 await Bun.write(join(zoneDir, 'chunk-abcdefgh.js.br'), brotliCompressSync('console.log("hello");'));
 await Bun.write(join(zoneDir, 'build.json'), JSON.stringify({ version: '2026.11.1', commit: '1234567' }));
+// Admin's zone, under `/admin`: its home, its messages page (each message's shell) and its 404.
+const adminDir = join(webDist, 'admin');
+await Bun.write(
+	join(adminDir, 'index.html'),
+	'<!doctype html><html><head><title>Admin · raineworks</title></head><body><div id="root"></div></body></html>',
+);
+await Bun.write(
+	join(adminDir, 'messages/index.html'),
+	'<!doctype html><html><head><title>Messages · raineworks</title><link rel="canonical" href="https://raineworks.com/admin/messages" /></head><body><div id="root"><h1>Admin frame</h1></div></body></html>',
+);
+await Bun.write(
+	join(adminDir, '404.html'),
+	'<!doctype html><html><head><title>Page not found · raineworks</title></head><body><div id="root"></div></body></html>',
+);
 Bun.env.WEB_DIST = webDist;
 
 const { createApp } = await import('@raineworks/server/app');
+const { emptyTables, testDatabase } = await import('@raineworks/database/test/database');
 const { resetDocs } = await import('@raineworks/server/lib/docs');
 const { resetProjects } = await import('@raineworks/server/lib/github');
 const { env } = await import('@raineworks/server/lib/env');
@@ -77,7 +92,53 @@ describe('the API', () => {
 	});
 });
 
+describe('admin’s pages', () => {
+	const id = '01a22ede-fb8a-7f4f-9d18-6edeb98a1276';
+
+	test('a message’s page is the messages page, saying it’s the message’s own address', async () => {
+		const response = await get(`/admin/messages/${id}`);
+		expect(response.status).toBe(200);
+		const page = await response.text();
+		expect(page).toContain('Admin frame');
+		expect(page).toContain(`<link rel="canonical" href="https://raineworks.com/admin/messages/${id}"`);
+	});
+
+	test('only a message’s id gets it; and no other zone’s paths do', async () => {
+		expect((await get('/admin/messages/not-an-id')).status).toBe(404);
+		expect((await get(`/admin/messages/${id}/more`)).status).toBe(404);
+		expect((await get(`/messages/${id}`)).status).toBe(404);
+	});
+});
+
+describe('a zone under a path of its own', () => {
+	test('is at that path with a slash: without one, it goes there for good, its query kept', async () => {
+		const response = await get('/admin?from=bookmark');
+		expect(response.status).toBe(308);
+		expect(response.headers.get('location')).toBe('/admin/?from=bookmark');
+		expect((await get('/administrator')).status).not.toBe(308);
+		expect((await get('/')).status).toBe(200);
+	});
+});
+
+describe('every request', () => {
+	test('gets an id, sent back: the client’s own when nothing in it could break a log line, else a new one', async () => {
+		const own = await app.request('http://raineworks.test/api/projects/nope', {
+			headers: { 'x-request-id': 'client-chosen-id-1' },
+		});
+		expect(own.headers.get('x-request-id')).toBe('client-chosen-id-1');
+		for (const sent of ['has spaces in it', 'x'.repeat(65), 'log"injection{}', 'a/b?c']) {
+			const response = await app.request('http://raineworks.test/api/projects/nope', {
+				headers: { 'x-request-id': sent },
+			});
+			expect(response.headers.get('x-request-id')).not.toBe(sent);
+			expect(response.headers.get('x-request-id')).toMatch(/^[0-9a-f-]{36}$/);
+		}
+	});
+});
+
 describe('the contact form', () => {
+	beforeEach(() => emptyTables(testDatabase()));
+
 	const post = (body: string, headers: Record<string, string> = {}) =>
 		app.request('http://raineworks.test/api/contact', {
 			method: 'POST',
@@ -85,10 +146,36 @@ describe('the contact form', () => {
 			body,
 		});
 
-	test('acknowledges a valid submission with a 202', async () => {
-		const response = await post(JSON.stringify({ name: ' Ada ', email: 'ada@example.com', message: 'Hello' }));
+	test('stores a valid submission for admin, trimmed, and acknowledges it with a 202', async () => {
+		const response = await post(JSON.stringify({ name: ' Ada ', email: 'ada@example.com', message: 'Hello' }), {
+			'user-agent': 'Test browser',
+		});
 		expect(response.status).toBe(202);
 		expect(await response.json()).toEqual({ received: true });
+		const [stored] = await testDatabase().messages.list();
+		expect(stored).toMatchObject({
+			name: 'Ada',
+			email: 'ada@example.com',
+			message: 'Hello',
+			status: 'new',
+			userAgent: 'Test browser',
+		});
+	});
+
+	test('stores nothing it refuses', async () => {
+		await post(JSON.stringify({ name: 'Ada', email: 'not-an-email', message: 'Hi' }));
+		expect(await testDatabase().messages.list()).toEqual([]);
+	});
+
+	test('takes a few messages from an address, then asks it to wait', async () => {
+		const body = JSON.stringify({ name: 'Ada', email: 'ada@example.com', message: 'Hi' });
+		const statuses = [];
+		for (let sent = 0; sent < 7; sent++) statuses.push((await post(body)).status);
+		expect(statuses).toEqual([202, 202, 202, 202, 202, 429, 429]);
+		const limited = await post(body);
+		expect(Number(limited.headers.get('retry-after'))).toBeGreaterThan(0);
+		expect(await limited.json()).toMatchObject({ error: { code: 'rate_limited' } });
+		expect(await testDatabase().messages.counts()).toEqual({ new: 5, read: 0, archived: 0 });
 	});
 
 	test('refuses what isn’t a valid submission, saying what’s wrong', async () => {

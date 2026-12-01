@@ -11,10 +11,12 @@ A Bun workspace (`packages/*`), every package `@raineworks/<name>`, every depend
 
 | Package | What it is | Depends on |
 | --- | --- | --- |
-| `@raineworks/server` | The Hono server: probes, `/api`, and every web zone, compiled into one standalone binary | `tools` |
+| `@raineworks/server` | The Hono server: probes, `/api`, admin's sign-in, and every web zone, compiled into one standalone binary | `database`, `tools` |
+| `@raineworks/database` | PostgreSQL through `bun:sql`: typed query namespaces, migrations embedded as text ([database.md](database.md)) | `tools` |
 | `@raineworks/api` | The typed `hc` client over the server's `AppType` | `tools`, (types of) `server` |
 | `@raineworks/ui` | The design system: tokens, shadcn components, blocks, the zone root (`mountZone`), About | `api`, `tools` |
 | `@raineworks/web-marketing` | The `marketing` zone: the site itself, served at `/`; exports `content/profile`, what every page (and the SSH app) says | `api`, `ui`, `tools` |
+| `@raineworks/web-admin` | The `admin` zone: the back office, served at `/admin` ([admin.md](admin.md)) | `api`, `ui`, `tools`, (types of) `server` |
 | `@raineworks/ssh` | `ssh raineworks.com`: the site as an OpenTUI terminal UI over an `ssh2` server, its own image ([README](../packages/ssh/README.md)) | `web-marketing` |
 | `@raineworks/tools` | The shared toolbox: zones, the frontend build, env, HTTP, versions, releases, notices, prototypes | — |
 | `@raineworks/tsconfig` | The TypeScript configs every package extends | — |
@@ -32,6 +34,10 @@ The registry is `@raineworks/tools/zones`, shared by the server (routing), the b
 | Zone | Package | Path | What |
 | --- | --- | --- | --- |
 | `marketing` | `@raineworks/web-marketing` | `/` | Raine Petersen's site: home, work, projects, hobbies, contact |
+| `admin` | `@raineworks/web-admin` | `/admin` | The back office: messages, the announcement, activity, status ([admin.md](admin.md)) |
+
+A zone under a path of its own is at that path with a slash (`/admin/`), where TanStack Router matches its home; the
+server sends `/admin` there (308). Prerendering loads each page under the zone's basepath.
 
 The root is a zone of its own: `resolveZone`
 gives a zone mounted under a segment (`/app/…`) its paths, and everything else to the root zone. Links between zones
@@ -52,9 +58,13 @@ Every zone shares the origin, so they share cookies and `localStorage` (the them
 
 ```
 /healthz, /readyz            probes (outside /api)
+/api/admin/*                 the back office: messages, activity, status, caches, the announcement (routers/admin;
+                             a signed-in admin only, and the site's own origin for a change: middleware/admin)
+/api/announcement            the notice for every page of the site (routers/announcement; kept 30 seconds)
+/api/auth/*                  signing in to admin with SAML, the session, signing out (routers/auth; admin.md)
 /api/articles                Raine's articles on X (lib/x; cached an hour; `{ enabled: false }` without X_BEARER_TOKEN)
 /api/build                   the build a zone is serving, for its update check
-/api/contact                 the contact form (POST; validated and acknowledged with a 202, not yet stored or delivered)
+/api/contact                 the contact form (POST; stored for admin's inbox, rate limited by address)
 /api/docs/<project>          a project's documentation page, rendered from its repository's docs folder on GitHub (lib/docs; cached five minutes)
 /api/projects                Raine's projects: repositories tagged `raineworks` on GitHub, with stars (lib/github; cached)
 /api/openapi.json            the OpenAPI 3.1 document of every /api route, generated from the routes (lib/openapi)
@@ -93,6 +103,10 @@ Every zone shares the origin, so they share cookies and `localStorage` (the them
   ([frontend.md](frontend.md#versions-and-updates)).
 
 ## Production
+
+The server keeps what changes (the contact form's messages, admin's sessions and settings, the activity log) in
+PostgreSQL, connecting as a login of its own and applying pending migrations as it starts
+([database.md](database.md), [admin.md](admin.md#deploying)). Everything else is in the binary.
 
 Two services, each in its own distroless image: the server (`packages/server/Dockerfile`, the site), a standalone
 binary; and the SSH app (`packages/ssh/Dockerfile`), a bundle run on Bun's distroless image with OpenTUI's native

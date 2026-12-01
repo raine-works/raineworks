@@ -6,7 +6,8 @@ Running, testing, releasing and deploying. Rules are in [AGENTS.md](../AGENTS.md
 
 ## Setup
 
-Bun 1.4.4 (`.bun-version`; `bun upgrade --version 1.4.4` or your version manager), then:
+Bun 1.4.4 (`.bun-version`; `bun upgrade --version 1.4.4` or your version manager) and Docker (the local PostgreSQL,
+`.docker/compose.yaml`), then:
 
 ```bash
 bun install
@@ -21,7 +22,8 @@ Run at the root.
 | Command | What it does |
 | --- | --- |
 | `bun run dev` | Every package's `dev` script, in parallel: each zone's `Bun.build --watch` (rebuilding on a change in the zone or `@raineworks/ui`), the server on `http://127.0.0.1:3032` and the SSH app on port 2222 (`ssh -p 2222 localhost`), all restarting on save. Reload the page after a rebuild. |
-| `bun run dev:init` | Sets a clone up for development (`scripts/init.sh`): each package's `.env.local` from its `.env.example` (`scripts/secrets.sh`; values already set are kept, keys only there too), and the SSH app's dev host key. Safe to run again. |
+| `bun run dev:init` | Sets a clone up for development (`scripts/init.sh`): starts PostgreSQL (`.docker/compose.yaml`, on `127.0.0.1:5433`) and waits for it, writes each package's `.env.local` from its `.env.example` (`scripts/secrets.sh`; values already set are kept, keys only there too), migrates the development database, and makes the SSH app's dev host key. Safe to run again. |
+| `bun run migrate` | Migrates the development database (`up`, the default; `down`; `status`): [database.md](database.md#migrations) |
 | `bun run dev:kill` | Stops this repo's dev processes (matched by working directory; another project's server on the port is reported, never killed). `--dry-run` lists them. |
 | `bun run build:web` | Builds every zone into `packages/web-*/dist` (minified, precompressed, stamped) |
 | `bun run build` | `build:web`, then the standalone server binary, `packages/server/dist/server` |
@@ -33,16 +35,22 @@ Run at the root.
 | `bun run openapi` | Prints the API's OpenAPI 3.1 document (`--out api.json` writes it); the same one `GET /api/openapi.json` serves |
 | `bun run clean` | Removes every `node_modules` and `dist` |
 
-The server reads `packages/server/.env.local` if present (`.env.example` lists the settings: `PORT`, `HOST`,
-`WEB_DIST`, `SHUTDOWN_DRAIN_MS`; all have defaults). Tests load `.env.test` instead.
+The server reads `packages/server/.env.local` if present (`.env.example` lists the settings). Development's points at
+the local PostgreSQL, migrates it as the server starts, and signs in to admin (`/admin`) as `ADMIN_DEV_EMAIL` without
+an identity provider ([admin.md](admin.md#without-saml)). Tests load `.env.test` instead.
 
 ## Testing
 
 Tests sit next to what they cover (`*.test.ts`) and run with `bun test`. Test what someone sees or calls, never
 internals:
 
-- **Routes:** `createApp().request(…)` (`packages/server/src/app.test.ts`), with a zone of its own in a temporary
-  `WEB_DIST`.
+- **Routes:** `createApp().request(…)` (`packages/server/src/app.test.ts`), with zones of their own in a temporary
+  `WEB_DIST`. Admin's routes as a signed-in admin (`src/test/admin.ts`), and signing in with SAML against a test
+  identity provider whose key `openssl` makes for each run (`src/test/saml-idp.ts`): real signed assertions, replayed,
+  tampered with, forged and expired.
+- **The database:** a real PostgreSQL, `raineworks_test`, made, emptied and migrated once per run; the local one from
+  `.docker/compose.yaml` (start it with `bun run dev:init`), CI's a service container ([database.md](database.md#tests)).
+  The server's role is tested as itself (`packages/database/src/roles.test.ts`).
 - **Tools:** each module's own test, the release CLI in a throwaway repository.
 - **The React Compiler:** `packages/tools/src/react-compiler.test.ts` builds every zone and fails for any first-party
   component or hook the compiler skipped.
@@ -161,6 +169,9 @@ the repository), named after the repository (`imageSuffix`, `@raineworks/tools/i
 | --- | --- | --- |
 | `ghcr.io/raine-works/raineworks` | `@raineworks/server`: the site | `PORT` (3032) |
 | `ghcr.io/raine-works/raineworks-ssh` | `@raineworks/ssh`: `ssh raineworks.com` | `SSH_PORT` (2222); needs a host key ([its README](../packages/ssh/README.md#the-host-key)) |
+
+The server needs PostgreSQL for the contact form's messages and admin: [admin.md](admin.md#deploying) has the
+settings, the server's own login, and setting up Google Workspace for signing in.
 
 Production is Dokploy, which pulls `latest`: once a release has tagged the images, CI's `deploy` job calls its webhook
 (the `DOKPLOY_WEBHOOK_URL` secret).

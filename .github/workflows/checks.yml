@@ -47,6 +47,23 @@ jobs:
     name: Test
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    # The tests' PostgreSQL, where .env.test expects it (as .docker/compose.yaml runs it locally): each package that
+    # uses it empties and migrates `raineworks_test` before its tests. Its credentials are for this container only.
+    services:
+      postgres:
+        # Pinned by digest, the same image as .docker/compose.yaml's; moved with it.
+        image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+        env:
+          POSTGRES_USER: raineworks
+          POSTGRES_PASSWORD: raineworks
+          POSTGRES_DB: raineworks
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U raineworks -d raineworks"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

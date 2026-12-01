@@ -19,6 +19,14 @@ describe('zones', () => {
 		expect(resolveZone('//work/')).toEqual({ zone: 'marketing', path: 'work/' });
 	});
 
+	test('a zone under a path of its own gets that path and everything under it, and nothing else', () => {
+		expect(resolveZone('/admin')).toEqual({ zone: 'admin', path: '' });
+		expect(resolveZone('/admin/messages/x')).toEqual({ zone: 'admin', path: 'messages/x' });
+		expect(resolveZone('/administrator')).toEqual({ zone: 'marketing', path: 'administrator' });
+		expect(zoneHref('admin', '/messages')).toBe('/admin/messages');
+		expect(zonePublicPath('admin')).toBe('/admin/');
+	});
+
 	test('builds hrefs and public paths for the root zone', () => {
 		expect(zoneHref('marketing')).toBe('/');
 		expect(zoneHref('marketing', '/projects')).toBe('/projects');

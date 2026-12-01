@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { baseEnvSchema, loadEnvFiles, parseEnv, portSchema } from '@raineworks/tools/env';
+import { z } from 'zod';
 
 describe('loadEnvFiles', () => {
 	const dir = mkdtempSync(join(tmpdir(), 'raineworks-env-'));
@@ -43,6 +44,18 @@ describe('parseEnv', () => {
 		expect(parseEnv(baseEnvSchema).NODE_ENV).toBe('test');
 		expect(() => parseEnv(baseEnvSchema, { LOG_LEVEL: 'loud' })).toThrow();
 		expect(parseEnv(baseEnvSchema, { LOG_LEVEL: 'debug' }).LOG_LEVEL).toBe('debug');
+	});
+});
+
+describe('a blank setting', () => {
+	test('is unset, so it gets its default: never a port of 0 or a setting refused', () => {
+		const schema = baseEnvSchema.extend({ PORT: portSchema.default(3032), MODE: z.enum(['a', 'b']).default('a') });
+		expect(parseEnv(schema, { NODE_ENV: '', LOG_LEVEL: ' ', PORT: '', MODE: '' })).toEqual({
+			NODE_ENV: 'development',
+			PORT: 3032,
+			MODE: 'a',
+		});
+		expect(parseEnv(schema, { PORT: '8080' }).PORT).toBe(8080);
 	});
 });
 

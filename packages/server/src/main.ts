@@ -6,9 +6,14 @@
  */
 
 import { createApp } from '@raineworks/server/app';
+import { closeDatabase, migrate } from '@raineworks/server/lib/db';
 import { env } from '@raineworks/server/lib/env';
 import { registerGracefulShutdown } from '@raineworks/server/lib/shutdown';
 import '@raineworks/tools/prototypes';
+
+// Pending migrations first (as the database's owner, when DATABASE_MIGRATE_URL is set): what's served needs them.
+const applied = await migrate();
+if (!applied.isEmpty()) console.log(`Applied migrations: ${applied.join(', ')}.`);
 
 const app = createApp();
 
@@ -20,5 +25,5 @@ const server = Bun.serve({
 	idleTimeout: 30,
 });
 
-registerGracefulShutdown({ server, drainMs: env.SHUTDOWN_DRAIN_MS });
+registerGracefulShutdown({ server, drainMs: env.SHUTDOWN_DRAIN_MS, onStopped: closeDatabase });
 console.log(`raineworks server listening on ${server.url.href}`);

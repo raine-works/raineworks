@@ -12,6 +12,8 @@ change that area.
 | [docs/architecture.md](docs/architecture.md) | Adding a package, route or zone; how the server serves the zones |
 | [docs/development.md](docs/development.md) | Running, testing, releasing or deploying |
 | [docs/frontend.md](docs/frontend.md) | Touching `@raineworks/ui`, a web zone (`packages/web-*`), the design system or the About dialog |
+| [docs/database.md](docs/database.md) | Touching `@raineworks/database`: a table, a query, a migration, the server's role |
+| [docs/admin.md](docs/admin.md) | Touching admin (`/api/admin`, `/api/auth`, `web-admin`), signing in, sessions or the announcement |
 | `packages/*/README.md` | Working inside one package (every package has one) |
 
 ## Raineworks base rules
@@ -62,6 +64,22 @@ Full detail in [STYLEGUIDE.md](STYLEGUIDE.md). The ones that break things if ign
 - Environment is read only through each package's Zod-validated `src/lib/env.ts` (build tools: `buildEnv()`), never
   `process.env` ad hoc.
 
+## Data layer
+
+Detail: [docs/database.md](docs/database.md).
+
+- **SQL lives only in `packages/database`** (`src/queries/*.ts`, and the migrator and tests there). Everything else
+  calls a namespace on `Database`: `database().messages.list(…)`, `tx.activity.record(…)`.
+- **A change admin makes and its activity entry commit together**: inside `database().transaction`, through
+  `lib/activity.recordActivity`. `core.activity` is append-only: never update, delete or sweep it, and never put a
+  message's text in it.
+- Migrations are hand-written `src/migrations/NNNN_name.sql` (`-- up`, `-- down`), listed in
+  `src/migrations/index.ts`. Never edit one that has shipped; fix forward. Schema only, never data.
+- **Every new table's migration grants `raineworks_server` exactly what it needs** (there are no default privileges),
+  and `src/roles.test.ts` says so. The server never connects as the owner in production.
+- One-time values are claimed in one statement (`cache.consume`, `cache.claim`), never read and then deleted.
+- Tests use a real PostgreSQL (`TEST_DATABASE_URL`, a database named `*_test`), never a mock.
+
 ## Server (`@raineworks/server`)
 
 - `src/main.ts` is the process entry (and the binary's), `src/app.ts` builds the Hono app (`createApp`, `AppType`),
@@ -74,10 +92,29 @@ Full detail in [STYLEGUIDE.md](STYLEGUIDE.md). The ones that break things if ign
 - **Every route is documented** (`GET /api/openapi.json`, `bun run openapi`): a `describeRoute` with an
   `operationId`, a `summary`, a `description`, and **every response it can give**, each with its body's schema
   (`jsonResponse`, `errorResponse` with its exact codes, `invalidRequest`; `lib/openapi`). A response a route can send
-  that its `describeRoute` doesn't list is a bug (`lib/openapi.test.ts` checks every one has a body).
+  that its `describeRoute` doesn't list is a bug (`lib/openapi.test.ts` checks every one has a body, JSON unless it's
+  SAML's metadata; only signing in redirects, documented with `redirectResponse`).
 - Errors are `{ error: { code, message } }`: a snake_case code and a user-facing sentence.
 - Zones are served by `lib/spa` from `@raineworks/tools/zones`; never hand-roll static file serving.
 - The server listens on `PORT` (3032, what production expects).
+
+### Admin and signing in
+
+Detail: [docs/admin.md](docs/admin.md). Each of these has a test; keep them green and add one for any new case.
+
+- **Every `/api/admin` route is behind `requireAdmin`** (`middleware/admin`): a live session of an address at
+  `ADMIN_EMAIL_DOMAIN` (else 401), and the site's own `Origin` for anything but `GET` (else 403). Document both
+  (`unauthorized`, `forbidden`): `lib/openapi.test.ts` checks every admin route does. Never add an admin route outside
+  that router.
+- Sign-in is SAML only (`lib/saml`): signed assertions, from the configured issuer, for this audience, in reply to this
+  site's own request, never replayed. Don't relax any of these, or add IdP-initiated sign-in.
+- Session tokens are stored only as their SHA-256 (`lib/session`); the cookie stays `HttpOnly`, `SameSite=Lax`, and
+  `__Host-`/`Secure` over HTTPS.
+- `ADMIN_DEV_EMAIL` (signing in without an identity provider) works only in development and tests; `lib/env` refuses
+  it anywhere else. Keep it that way.
+- A redirect after signing in stays in admin (`signInReturn`, through `safeRedirectPath`).
+- Per-address limits key on `lib/request.clientIp`, which reads forwarding headers only as `TRUST_PROXY_HEADERS` says.
+- Admin's responses are shaped field by field (`toMessage`, `toActivity`), never a row as it came.
 
 ## SSH (`@raineworks/ssh`)
 
@@ -170,8 +207,8 @@ Detail: [docs/frontend.md](docs/frontend.md).
 
 - `bun run dev:init` sets a clone up (`scripts/init.sh`): each package's `.env.local` from its `.env.example`, keeping
   what's set, and the SSH dev host key. A setting a package reads goes in its `.env.example` (commented when it has a
-  default), never only in someone's `.env.local`. Local services, once there are any, start there too
-  (`.docker/compose.yaml`).
+  default), never only in someone's `.env.local`. It starts the local services (`.docker/compose.yaml`:
+  PostgreSQL) and migrates the development database; a new local service goes in that file.
 - `bun run dev` runs every package's `dev` script at once (`--filter '*'`): every zone's watch build, the server
   (`NODE_ENV=development`, loopback, port 3032) and the SSH server (port 2222, with a development host key it makes
   in `packages/ssh/.dev`, git-ignored; never production's). A new package with a `dev` script joins it.

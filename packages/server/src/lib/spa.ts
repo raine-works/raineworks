@@ -35,7 +35,7 @@ import {
 	negotiateEncoding,
 } from '@raineworks/tools/http';
 import { tryCatch } from '@raineworks/tools/prototypes';
-import { resolveZone, ZONE_IDS, type ZoneId, ZONES } from '@raineworks/tools/zones';
+import { resolveZone, ZONE_IDS, zoneHref, type ZoneId, ZONES } from '@raineworks/tools/zones';
 
 type Resolver = (path: string) => Blob | null;
 
@@ -160,6 +160,8 @@ function matchesEtag(ifNoneMatch: string | null, etag: string): boolean {
  * the route's own, not the file's, so search engines and link previews keep each page apart.
  */
 export interface PageShell {
+	/** The zone whose pages it serves. */
+	zone: ZoneId;
 	match: RegExp;
 	file: string;
 }
@@ -189,6 +191,7 @@ function pageFor(
 }
 
 async function servePage(
+	zone: ZoneId,
 	resolve: Resolver,
 	path: string,
 	request: Request,
@@ -198,7 +201,8 @@ async function servePage(
 	const { file, status, shellRoute } = pageFor(resolve, path, hidden, shells);
 	const fileTemplate = await pageTemplate(resolve, file);
 	if (!fileTemplate) return null;
-	const template = shellRoute === undefined ? fileTemplate : addressedAs(fileTemplate, shellRoute);
+	const template =
+		shellRoute === undefined ? fileTemplate : addressedAs(fileTemplate, zoneHref(zone, `/${shellRoute}`));
 	const encoding = negotiateEncoding(request.headers.get('accept-encoding'));
 	const headers: Record<string, string> = {
 		...getAssetHeaders('index.html', env.NODE_ENV === 'development'),
@@ -218,13 +222,13 @@ async function servePage(
 }
 
 /**
- * A shell's page as the route it's served for: its canonical link and `og:url` keep their origin and take the route's
- * path. Its ETag follows, so each route's page is its own representation.
+ * A shell's page as the page it's served for (`pathname`, from the site's root: `/admin/messages/<id>`): its canonical
+ * link and `og:url` keep their origin and take that path. Its ETag follows, so each page is its own representation.
  */
-export function addressedAs(template: PageTemplate, route: string): PageTemplate {
+export function addressedAs(template: PageTemplate, pathname: string): PageTemplate {
 	const html = template.html.replace(
 		/(<link rel="canonical" href="|<meta property="og:url" content=")(https?:\/\/[^/"]+)[^"]*"/g,
-		(_, before: string, origin: string) => `${before}${origin}/${route}"`,
+		(_, before: string, origin: string) => `${before}${origin}${pathname}"`,
 	);
 	return { html, etag: template.etag === null ? null : hash(html) };
 }
@@ -248,7 +252,13 @@ export async function serveSpa(
 	hidden: readonly string[] = [],
 	shells: readonly PageShell[] = [],
 ): Promise<Response | null> {
-	const { zone, path: encoded } = resolveZone(new URL(request.url).pathname);
+	const url = new URL(request.url);
+	const { zone, path: encoded } = resolveZone(url.pathname);
+	// A zone under a path of its own is at that path with a slash (`/admin/`): its router matches its home there, and
+	// relative addresses resolve inside it. `/admin` goes there, permanently, its query kept.
+	if (url.pathname === ZONES[zone].basepath && url.pathname !== '/') {
+		return new Response(null, { status: 308, headers: { Location: `${url.pathname}/${url.search}` } });
+	}
 	const resolve = spaResolver(zone);
 	if (!resolve) return null;
 
@@ -260,5 +270,6 @@ export async function serveSpa(
 	const asset = path && !isPage(path) ? resolve(path) : null;
 	if (asset) return serveAsset(resolve, path, asset, request);
 	if (/\.[a-z0-9]+$/i.test(path) && !isPage(path)) return new Response('Not Found', { status: 404 });
-	return servePage(resolve, path === 'index.html' ? '' : path, request, hidden, shells);
+	const zoneShells = shells.filter((shell) => shell.zone === zone);
+	return servePage(zone, resolve, path === 'index.html' ? '' : path, request, hidden, zoneShells);
 }

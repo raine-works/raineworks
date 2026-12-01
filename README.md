@@ -38,6 +38,8 @@ built on shadcn/ui and ui-sdk.
 | [`@raineworks/api`](packages/api) | The typed `hc` client over the server's routes |
 | [`@raineworks/ui`](packages/ui) | The design system: tokens, shadcn components, blocks, the zone root and prerendering, About (What's new and Legal) |
 | [`@raineworks/web-marketing`](packages/web-marketing) | The site itself, the `marketing` zone at `/`; its `content/profile` is what every page says |
+| [`@raineworks/web-admin`](packages/web-admin) | The back office, the `admin` zone at `/admin`: messages, the announcement, activity, status ([docs/admin.md](docs/admin.md)) |
+| [`@raineworks/database`](packages/database) | PostgreSQL through `bun:sql`: query namespaces, migrations ([docs/database.md](docs/database.md)) |
 | [`@raineworks/ssh`](packages/ssh) | `ssh raineworks.com`: the site as an OpenTUI terminal UI over an `ssh2` server, its own image |
 | [`@raineworks/tools`](packages/tools) | The shared toolbox: zones, the frontend build, env, HTTP, versions, releases, licence notices |
 | [`@raineworks/tsconfig`](packages/tsconfig) | The TypeScript configs every package extends |
@@ -47,11 +49,12 @@ The logo, the favicons, the social images and the app stores' images, in every c
 
 ## Getting started
 
-Bun 1.4.4 (`.bun-version`), then:
+Bun 1.4.4 (`.bun-version`) and Docker (for the local PostgreSQL), then:
 
 ```bash
 bun install
-bun run dev:init    # each package's .env.local and the SSH dev host key (safe to re-run)
+bun run dev:init    # PostgreSQL (.docker/compose.yaml), each package's .env.local, the database's schema, and the
+                    # SSH dev host key (safe to re-run)
 bun run dev         # every package's dev server at once: the zones in watch mode, the server on
                     # http://127.0.0.1:3032, and `ssh -p 2222 localhost`
 ```
@@ -74,6 +77,8 @@ More in [docs/development.md](docs/development.md).
 | [docs/architecture.md](docs/architecture.md) | Packages, zones, the server, production |
 | [docs/development.md](docs/development.md) | Running, testing, releasing, deploying, the workflows |
 | [docs/frontend.md](docs/frontend.md) | Zones, the design system, prerendering and share cards, About, versions and updates |
+| [docs/database.md](docs/database.md) | PostgreSQL: tables, queries, migrations, roles, tests |
+| [docs/admin.md](docs/admin.md) | The back office, signing in with SAML (Google Workspace), deploying it |
 
 ## Releases and automation
 
