@@ -126,7 +126,7 @@ export function createServer(options: ServerOptions) {
 					const quit = async () => {
 						end();
 						// Back to the visitor's own screen (and cursor) before the channel closes.
-						await renderer?.closed.catch(() => undefined);
+						await renderer?.closed.tryCatch();
 						channel.exit(0);
 						channel.end();
 						client.end();
