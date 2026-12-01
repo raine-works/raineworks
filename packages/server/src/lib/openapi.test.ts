@@ -92,6 +92,14 @@ describe('the OpenAPI document', () => {
 		}
 	});
 
+	test('every route documents the 500 anything it throws becomes', () => {
+		for (const [path, item] of Object.entries(spec.paths)) {
+			for (const [method, operation] of Object.entries(item)) {
+				expect(Object.keys(operation.responses), `${method} ${path}`).toContain('500');
+			}
+		}
+	});
+
 	test('every admin route says it needs a signed-in admin, and every one that changes something, the site’s origin', () => {
 		for (const [path, item] of Object.entries(spec.paths)) {
 			if (!path.startsWith('/api/admin/')) continue;

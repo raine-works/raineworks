@@ -17,6 +17,7 @@
 import { env, isLocal } from '@raineworks/server/lib/env';
 import {
 	errorResponse,
+	internalError,
 	invalidRequest,
 	jsonResponse,
 	redirectResponse,
@@ -78,6 +79,7 @@ export const authRouter = new Hono<AppEnv>()
 			responses: {
 				200: jsonResponse('Signed in.', sessionSchema),
 				401: unauthorized,
+				500: internalError,
 			},
 		}),
 		async (c) => {
@@ -96,6 +98,7 @@ export const authRouter = new Hono<AppEnv>()
 			responses: {
 				200: jsonResponse('Signed out.', z.object({ signedOut: z.literal(true) })),
 				403: forbidden,
+				500: internalError,
 			},
 		}),
 		async (c) => {
@@ -119,6 +122,7 @@ export const authRouter = new Hono<AppEnv>()
 			responses: {
 				200: textResponse('The metadata.', 'application/samlmetadata+xml'),
 				503: errorResponse('SAML isn’t set up here.', 'sign_in_unavailable'),
+				500: internalError,
 			},
 		}),
 		(c) => {
@@ -141,6 +145,7 @@ export const authRouter = new Hono<AppEnv>()
 				302: redirectResponse('To the identity provider, or back to admin (signed in, or saying why not).'),
 				400: invalidRequest,
 				429: rateLimited,
+				500: internalError,
 			},
 		}),
 		rateLimit(SIGN_IN_LIMIT),
@@ -178,6 +183,7 @@ export const authRouter = new Hono<AppEnv>()
 				303: redirectResponse('Back to admin, signed in; or to the sign-in page, saying why not.'),
 				400: invalidRequest,
 				413: errorResponse('The response is too large to be one.', 'payload_too_large'),
+				500: internalError,
 			},
 		}),
 		bodyLimit({

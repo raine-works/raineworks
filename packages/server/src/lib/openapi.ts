@@ -68,6 +68,9 @@ export const textResponse = (description: string, mediaType: string): Response =
 	content: { [mediaType]: { schema: { type: 'string' } } },
 });
 
+/** The 500 every route can give: anything it throws (a query that fails, the database gone), its cause logged, never told. */
+export const internalError: Response = errorResponse('Something went wrong on the server.', 'internal_error');
+
 /** The 400 every validated route can give: a request the schema refused, saying which field and why. */
 export const invalidRequest: Response = errorResponse(
 	'The request isn’t valid: `message` names the first problem, `details` every field’s.',

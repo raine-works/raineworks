@@ -106,7 +106,19 @@ export class Migrator {
 		});
 	}
 
-	/** What's applied, and what's pending. */
+	/**
+	 * What's still to apply, read only: no lock, no bookkeeping table made, so a login that may only read
+	 * `core.migrations` (the server's, `0004_migrations_read`) can ask. Everything is pending where nothing has run yet.
+	 */
+	async pending(): Promise<string[]> {
+		const [{ exists } = { exists: false }] = await this.sql<{ exists: boolean }[]>`
+			SELECT to_regclass('core.migrations') IS NOT NULL AS exists
+		`;
+		const applied = exists ? await this.appliedNames(this.sql) : [];
+		return this.migrations.filter(({ name }) => !applied.includes(name)).map(({ name }) => name);
+	}
+
+	/** What's applied, and what's pending (as the owner: it makes the bookkeeping table if it's missing). */
 	async status(): Promise<MigrationStatus> {
 		return this.locked(async (sql) => {
 			const rows = await sql<{ name: string; appliedAt: Date }[]>`

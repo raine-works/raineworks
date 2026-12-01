@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, test } from 'bun:test';
 
+import { type Migration, MIGRATIONS, Migrator, parseMigration } from '@raineworks/database/migrator';
 import { emptyTables, testDatabase } from '@raineworks/database/test/database';
 
 /**
@@ -47,10 +48,22 @@ describe('the server’s role', () => {
 		expect(await asServer(`UPDATE admin_sessions SET email = 'x@raineworks.com'`)).toStartWith('refused');
 	});
 
-	test('can’t change the schema, or touch the migrations’ bookkeeping', async () => {
+	test('can’t change the schema; reads which migrations are applied, and can’t change that', async () => {
 		expect(await asServer('CREATE TABLE public.sneaky (id int)')).toStartWith('refused');
 		expect(await asServer('DROP TABLE contact_messages')).toStartWith('refused');
-		expect(await asServer('SELECT * FROM core.migrations')).toStartWith('refused');
+		expect(await asServer('SELECT * FROM core.migrations')).toBe('allowed');
 		expect(await asServer(`DELETE FROM core.migrations`)).toStartWith('refused');
+		expect(await asServer(`INSERT INTO core.migrations (name) VALUES ('9999_fake')`)).toStartWith('refused');
+	});
+
+	test('can ask whether migrations are pending, and is told the truth', async () => {
+		const pendingAsServer = (migrations: readonly Migration[]) =>
+			db.sql.begin(async (tx) => {
+				await tx.unsafe('SET LOCAL ROLE raineworks_server');
+				return new Migrator(tx as unknown as typeof db.sql, migrations).pending();
+			});
+		expect(await pendingAsServer(MIGRATIONS)).toEqual([]);
+		const next = parseMigration('9999_next', '-- up\nSELECT 1;\n-- down\nSELECT 1;');
+		expect(await pendingAsServer([...MIGRATIONS, next])).toEqual(['9999_next']);
 	});
 });

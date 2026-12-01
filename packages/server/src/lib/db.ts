@@ -32,8 +32,9 @@ export async function closeDatabase(): Promise<void> {
  */
 export async function migrate(): Promise<string[]> {
 	if (!env.DATABASE_MIGRATE_URL) {
-		const { pending } = await new Migrator(database().sql).status().catch(() => ({ pending: ['(unknown)'] }));
-		if (!pending.isEmpty()) {
+		const { data: pending, error } = await new Migrator(database().sql).pending().tryCatch();
+		if (error) console.warn(`Couldn’t tell whether migrations are pending: ${error.message}`);
+		else if (!pending.isEmpty()) {
 			console.warn(`Migrations are pending (${pending.join(', ')}): set DATABASE_MIGRATE_URL, or run bun run migrate.`);
 		}
 		return [];

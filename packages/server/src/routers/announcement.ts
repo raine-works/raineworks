@@ -7,7 +7,7 @@
  */
 
 import { database } from '@raineworks/server/lib/db';
-import { jsonResponse } from '@raineworks/server/lib/openapi';
+import { internalError, jsonResponse } from '@raineworks/server/lib/openapi';
 import type { AppEnv } from '@raineworks/server/types';
 import { type Announcement, announcementSchema } from '@raineworks/tools/announcement';
 import { Hono } from 'hono';
@@ -68,7 +68,7 @@ export const announcementRouter = new Hono<AppEnv>().get(
 		operationId: 'getAnnouncement',
 		summary: 'The announcement',
 		description: `The notice for every page of the site, or \`null\`. Kept for ${ANNOUNCEMENT_TTL_MS / 1000} seconds.`,
-		responses: { 200: jsonResponse('The announcement.', announcementResponseSchema) },
+		responses: { 200: jsonResponse('The announcement.', announcementResponseSchema), 500: internalError },
 	}),
 	async (c) => {
 		c.header('Cache-Control', `public, max-age=${ANNOUNCEMENT_TTL_MS / 1000}`);

@@ -13,10 +13,12 @@
 import core from '@raineworks/database/migrations/0001_core.sql' with { type: 'text' };
 import roles from '@raineworks/database/migrations/0002_roles.sql' with { type: 'text' };
 import site from '@raineworks/database/migrations/0003_site.sql' with { type: 'text' };
+import migrationsRead from '@raineworks/database/migrations/0004_migrations_read.sql' with { type: 'text' };
 
 /** Each migration's file name (without `.sql`) and its text. */
 export const MIGRATION_FILES: readonly { name: string; text: string }[] = [
 	{ name: '0001_core', text: core },
 	{ name: '0002_roles', text: roles },
 	{ name: '0003_site', text: site },
+	{ name: '0004_migrations_read', text: migrationsRead },
 ];

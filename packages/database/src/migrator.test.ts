@@ -39,10 +39,25 @@ describe('the migrations', () => {
 		expect(await migrator.up()).toEqual([]);
 	});
 
+	test('say what’s pending read only: everything, where nothing has run yet', async () => {
+		const empty = testDatabase().sql;
+		await empty
+			.begin(async (tx) => {
+				await tx.unsafe('CREATE SCHEMA nothing_here; SET LOCAL search_path = nothing_here');
+				await tx.unsafe('ALTER TABLE core.migrations RENAME TO migrations_hidden');
+				expect(await new Migrator(tx as unknown as typeof empty).pending()).toEqual(MIGRATIONS.map(({ name }) => name));
+				throw new Error('rollback');
+			})
+			.catch((error: Error) => {
+				if (error.message !== 'rollback') throw error;
+			});
+		expect(await new Migrator(empty).pending()).toEqual([]);
+	});
+
 	test('apply only after the latest applied: one numbered before it is refused, by name', async () => {
 		const late = parseMigration('0002_aaa_late', '-- up\nSELECT 1;\n-- down\nSELECT 1;');
 		const migrator = new Migrator(testDatabase().sql, [...MIGRATIONS, late]);
-		await expect(migrator.up()).rejects.toThrow('0002_aaa_late would apply after 0003_site');
+		await expect(migrator.up()).rejects.toThrow('0002_aaa_late would apply after 0004_migrations_read');
 	});
 
 	test('a migration that fails changes nothing', async () => {

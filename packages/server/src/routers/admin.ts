@@ -21,7 +21,7 @@ import { database } from '@raineworks/server/lib/db';
 import { resetDocs } from '@raineworks/server/lib/docs';
 import { env } from '@raineworks/server/lib/env';
 import { resetProjects } from '@raineworks/server/lib/github';
-import { errorResponse, invalidRequest, jsonResponse } from '@raineworks/server/lib/openapi';
+import { errorResponse, internalError, invalidRequest, jsonResponse } from '@raineworks/server/lib/openapi';
 import { samlSettings } from '@raineworks/server/lib/saml';
 import { zoneBuild } from '@raineworks/server/lib/spa';
 import { validate } from '@raineworks/server/lib/validate';
@@ -154,6 +154,7 @@ export const adminRouter = new Hono<AdminEnv>()
 					}),
 				),
 				401: unauthorized,
+				500: internalError,
 			},
 		}),
 		async (c) => {
@@ -181,6 +182,7 @@ export const adminRouter = new Hono<AdminEnv>()
 				),
 				400: invalidRequest,
 				401: unauthorized,
+				500: internalError,
 			},
 		}),
 		validate(
@@ -212,6 +214,7 @@ export const adminRouter = new Hono<AdminEnv>()
 				400: invalidRequest,
 				401: unauthorized,
 				404: notFound,
+				500: internalError,
 			},
 		}),
 		idParam,
@@ -233,6 +236,7 @@ export const adminRouter = new Hono<AdminEnv>()
 				401: unauthorized,
 				403: forbidden,
 				404: notFound,
+				500: internalError,
 			},
 		}),
 		idParam,
@@ -268,6 +272,7 @@ export const adminRouter = new Hono<AdminEnv>()
 				401: unauthorized,
 				403: forbidden,
 				404: notFound,
+				500: internalError,
 			},
 		}),
 		idParam,
@@ -302,6 +307,7 @@ export const adminRouter = new Hono<AdminEnv>()
 				),
 				400: invalidRequest,
 				401: unauthorized,
+				500: internalError,
 			},
 		}),
 		validate('query', z.object(pageQuery)),
@@ -337,6 +343,7 @@ export const adminRouter = new Hono<AdminEnv>()
 					}),
 				),
 				401: unauthorized,
+				500: internalError,
 			},
 		}),
 		async (c) => {
@@ -376,6 +383,7 @@ export const adminRouter = new Hono<AdminEnv>()
 				400: invalidRequest,
 				401: unauthorized,
 				403: forbidden,
+				500: internalError,
 			},
 		}),
 		validate('param', z.object({ cache: z.enum(CACHE_NAMES).meta({ description: 'Which cache.' }) })),
@@ -402,6 +410,7 @@ export const adminRouter = new Hono<AdminEnv>()
 					}),
 				),
 				401: unauthorized,
+				500: internalError,
 			},
 		}),
 		async (c) => {
@@ -425,6 +434,7 @@ export const adminRouter = new Hono<AdminEnv>()
 				400: invalidRequest,
 				401: unauthorized,
 				403: forbidden,
+				500: internalError,
 			},
 		}),
 		validate('json', announcementSchema),
@@ -453,6 +463,7 @@ export const adminRouter = new Hono<AdminEnv>()
 				200: jsonResponse('Cleared, or there was none.', z.object({ cleared: z.boolean() })),
 				401: unauthorized,
 				403: forbidden,
+				500: internalError,
 			},
 		}),
 		async (c) => {
