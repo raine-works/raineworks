@@ -231,7 +231,13 @@ export async function serveSpa(
 	hidden: readonly string[] = [],
 	shells: readonly PageShell[] = [],
 ): Promise<Response | null> {
-	const { zone, path: encoded } = resolveZone(new URL(request.url).pathname);
+	const url = new URL(request.url);
+	const { zone, path: encoded } = resolveZone(url.pathname);
+	// A zone under a path of its own is at that path with a slash (`/admin/`): its router matches its home there, and
+	// relative addresses resolve inside it. `/admin` goes there, permanently, its query kept.
+	if (url.pathname === ZONES[zone].basepath && url.pathname !== '/') {
+		return new Response(null, { status: 308, headers: { Location: `${url.pathname}/${url.search}` } });
+	}
 	const resolve = spaResolver(zone);
 	if (!resolve) return null;
 

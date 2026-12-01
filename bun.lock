@@ -113,6 +113,30 @@
         "tailwindcss": "catalog:dev",
       },
     },
+    "packages/web-admin": {
+      "name": "@raineworks/web-admin",
+      "dependencies": {
+        "@raineworks/api": "workspace:*",
+        "@raineworks/tools": "workspace:*",
+        "@raineworks/ui": "workspace:*",
+        "@tanstack/react-query": "catalog:",
+        "@tanstack/react-router": "catalog:",
+        "lucide-react": "catalog:",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+        "sonner": "catalog:",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@raineworks/server": "workspace:*",
+        "@raineworks/tsconfig": "workspace:*",
+        "@types/bun": "catalog:dev",
+        "@types/react": "catalog:dev",
+        "@types/react-dom": "catalog:dev",
+        "bun-plugin-tailwind": "catalog:dev",
+        "tailwindcss": "catalog:dev",
+      },
+    },
     "packages/web-marketing": {
       "name": "@raineworks/web-marketing",
       "dependencies": {
@@ -366,6 +390,8 @@
     "@raineworks/tsconfig": ["@raineworks/tsconfig@workspace:packages/tsconfig"],
 
     "@raineworks/ui": ["@raineworks/ui@workspace:packages/ui"],
+
+    "@raineworks/web-admin": ["@raineworks/web-admin@workspace:packages/web-admin"],
 
     "@raineworks/web-marketing": ["@raineworks/web-marketing@workspace:packages/web-marketing"],
 

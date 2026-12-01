@@ -78,6 +78,16 @@ describe('the API', () => {
 	});
 });
 
+describe('a zone under a path of its own', () => {
+	test('is at that path with a slash: without one, it goes there for good, its query kept', async () => {
+		const response = await get('/admin?from=bookmark');
+		expect(response.status).toBe(308);
+		expect(response.headers.get('location')).toBe('/admin/?from=bookmark');
+		expect((await get('/administrator')).status).not.toBe(308);
+		expect((await get('/')).status).toBe(200);
+	});
+});
+
 describe('every request', () => {
 	test('gets an id, sent back: the client’s own when nothing in it could break a log line, else a new one', async () => {
 		const own = await app.request('http://raineworks.test/api/projects/nope', {

@@ -15,6 +15,7 @@ import { tryCatch } from '@raineworks/tools/prototypes';
 /** Every zone: where it is served, its package and its title. A new zone is registered here. */
 export const ZONES = {
 	marketing: { basepath: '/', package: 'web-marketing', title: 'raineworks' },
+	admin: { basepath: '/admin', package: 'web-admin', title: 'raineworks admin' },
 } as const;
 
 /** A key of {@link ZONES}. */
