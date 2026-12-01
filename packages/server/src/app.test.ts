@@ -23,7 +23,7 @@ await Bun.write(
 );
 await Bun.write(
 	join(zoneDir, 'projects/ha-dashboards/docs/index.html'),
-	'<!doctype html><html><head><title>Docs · raineworks</title></head><body><div id="root"><h1>Docs shell</h1></div></body></html>',
+	'<!doctype html><html><head><title>Docs · raineworks</title><link rel="canonical" href="https://raineworks.com/projects/ha-dashboards/docs" /><meta property="og:url" content="https://raineworks.com/projects/ha-dashboards/docs" /></head><body><div id="root"><h1>Docs shell</h1></div></body></html>',
 );
 await Bun.write(
 	join(zoneDir, '404.html'),
@@ -33,6 +33,20 @@ await Bun.write(join(zoneDir, 'sitemap.xml'), '<?xml version="1.0"?><urlset></ur
 await Bun.write(join(zoneDir, 'chunk-abcdefgh.js'), 'console.log("hello");');
 await Bun.write(join(zoneDir, 'chunk-abcdefgh.js.br'), brotliCompressSync('console.log("hello");'));
 await Bun.write(join(zoneDir, 'build.json'), JSON.stringify({ version: '2026.11.1', commit: '1234567' }));
+// Admin's zone, under `/admin`: its home, its messages page (each message's shell) and its 404.
+const adminDir = join(webDist, 'admin');
+await Bun.write(
+	join(adminDir, 'index.html'),
+	'<!doctype html><html><head><title>Admin · raineworks</title></head><body><div id="root"></div></body></html>',
+);
+await Bun.write(
+	join(adminDir, 'messages/index.html'),
+	'<!doctype html><html><head><title>Messages · raineworks</title><link rel="canonical" href="https://raineworks.com/admin/messages" /></head><body><div id="root"><h1>Admin frame</h1></div></body></html>',
+);
+await Bun.write(
+	join(adminDir, '404.html'),
+	'<!doctype html><html><head><title>Page not found · raineworks</title></head><body><div id="root"></div></body></html>',
+);
 Bun.env.WEB_DIST = webDist;
 
 const { createApp } = await import('@raineworks/server/app');
@@ -75,6 +89,24 @@ describe('the API', () => {
 		const response = await get('/api/nothing-here');
 		expect(response.status).toBe(404);
 		expect(await response.json()).toEqual({ error: { code: 'not_found', message: 'Not found.' } });
+	});
+});
+
+describe('admin’s pages', () => {
+	const id = '01a22ede-fb8a-7f4f-9d18-6edeb98a1276';
+
+	test('a message’s page is the messages page, saying it’s the message’s own address', async () => {
+		const response = await get(`/admin/messages/${id}`);
+		expect(response.status).toBe(200);
+		const page = await response.text();
+		expect(page).toContain('Admin frame');
+		expect(page).toContain(`<link rel="canonical" href="https://raineworks.com/admin/messages/${id}"`);
+	});
+
+	test('only a message’s id gets it; and no other zone’s paths do', async () => {
+		expect((await get('/admin/messages/not-an-id')).status).toBe(404);
+		expect((await get(`/admin/messages/${id}/more`)).status).toBe(404);
+		expect((await get(`/messages/${id}`)).status).toBe(404);
 	});
 });
 
@@ -164,9 +196,33 @@ describe('the contact form', () => {
 	});
 
 	test('refuses a body over the limit before reading it', async () => {
-		const response = await post(JSON.stringify({ name: 'Ada', email: 'ada@example.com', message: 'x'.repeat(20_000) }));
+		const response = await post(JSON.stringify({ name: 'Ada', email: 'ada@example.com', message: 'x'.repeat(40_000) }));
 		expect(response.status).toBe(413);
 		expect(await response.json()).toMatchObject({ error: { code: 'payload_too_large' } });
+	});
+
+	test('takes the longest message the rules allow, however JSON writes its characters', async () => {
+		// 5,000 characters, each three bytes in UTF-8 or six escaped: well past the byte count of 5,000 ASCII ones.
+		for (const body of [
+			JSON.stringify({ name: 'Ada', email: 'ada@example.com', message: '漢'.repeat(5000) }),
+			`{"name":"Ada","email":"ada@example.com","message":"${'\\u6f22'.repeat(5000)}"}`,
+		]) {
+			expect((await post(body)).status).toBe(202);
+		}
+	});
+
+	test('refuses a name or address with a line break in it, which would become a header once emailed', async () => {
+		const name = await post(
+			JSON.stringify({ name: 'Ada\r\nBcc: x@example.com', email: 'ada@example.com', message: 'Hi' }),
+		);
+		expect(name.status).toBe(400);
+		expect(await name.json()).toMatchObject({
+			error: { details: { name: ['Your name can’t have line breaks in it.'] } },
+		});
+		const lines = await post(
+			JSON.stringify({ name: 'Ada', email: 'ada@example.com', message: 'Line one\nLine two\tend' }),
+		);
+		expect(lines.status).toBe(202);
 	});
 });
 
@@ -282,6 +338,28 @@ describe('the docs', () => {
 			expect(await response.text()).toContain('Docs shell');
 		}
 		expect((await get('/projects/ha-grok/docs/installation')).status).toBe(404);
+	});
+
+	test('are only the names a docs page can have: any other path under the docs is the 404', async () => {
+		for (const path of [
+			'/projects/ha-dashboards/docs/a/b/c',
+			'/projects/ha-dashboards/docs/Bad_Page',
+			'/projects/ha-dashboards/docs/reference/modules/extra',
+		]) {
+			expect({ path, status: (await get(path)).status }).toEqual({ path, status: 404 });
+		}
+	});
+
+	test('each say they are their own page, not the docs index, to search engines and link previews', async () => {
+		const page = await (await get('/projects/ha-dashboards/docs/reference/modules')).text();
+		expect(page).toContain(
+			'<link rel="canonical" href="https://raineworks.com/projects/ha-dashboards/docs/reference/modules"',
+		);
+		expect(page).toContain(
+			'<meta property="og:url" content="https://raineworks.com/projects/ha-dashboards/docs/reference/modules"',
+		);
+		const index = await (await get('/projects/ha-dashboards/docs')).text();
+		expect(index).toContain('<link rel="canonical" href="https://raineworks.com/projects/ha-dashboards/docs"');
 	});
 });
 

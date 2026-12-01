@@ -78,14 +78,16 @@ Every zone shares the origin, so they share cookies and `localStorage` (the them
   else each zone's `packages/web-<name>/dist`. Paths outside the zone's directory are refused.
 - **Pages:** a path without an extension gets the zone's prerendered page for it (`<path>/index.html`), else its
   `404.html` with a 404 status, else (a zone that doesn't prerender) its `index.html`; a path with one that isn't a
-  file, a 404. Pages are served at their paths, never by their file names.
+  file, a 404. Pages are served at their paths, never by their file names (but `/index.html`, the home page, as
+  browsers and crawlers expect).
 - **Compression:** the build writes `.br` / `.gz` siblings of every text asset; the server picks by `Accept-Encoding`.
   Pages are compressed per request.
 - **Caching:** content-hashed files (`chunk-x.js`) for a year, immutable; pages revalidated on every load against a
   strong ETag (304 when it matches). Development never caches HTML.
 - **Pages the build can't list:** a `PageShell` (`app.ts`) serves every page under a prerendered one the same file: a
   project's documentation pages (`/projects/<slug>/docs/<page>`) come from its repository, so each gets the prerendered
-  docs page, which hydrates as the page asked for and loads it.
+  docs page, which hydrates as the page asked for and loads it. Only a name a docs page can have gets it (any other
+  path is the 404), and its canonical link and `og:url` are its own address, not the index's.
 - **Build stamp:** each page gets `<meta name="raineworks-build">` (the hash of its zone's `index.html`, which changes
   whenever any of the zone's files does). Pages compare it with `GET /api/build` to notice a new release under them
   ([frontend.md](frontend.md#versions-and-updates)).

@@ -27,4 +27,17 @@ describe('the contact form’s rules', () => {
 		});
 		expect(contactErrors({ name: 'Ada', email: 'ada@example.com', message: 'Hi' })).toEqual({});
 	});
+
+	test('no control characters in a name or an address; a message may have line breaks and tabs, nothing else', () => {
+		expect(contactErrors({ name: 'Ada\nLovelace', email: 'ada@example.com', message: 'Hi' })).toEqual({
+			name: 'Your name can’t have line breaks in it.',
+		});
+		expect(contactErrors({ name: 'Ada', email: 'ada@exam\u0000ple.com', message: 'Hi' })).toEqual({
+			email: 'That doesn’t look like an email address.',
+		});
+		expect(contactErrors({ name: 'Ada', email: 'ada@example.com', message: 'One\r\nTwo\tthree' })).toEqual({});
+		expect(contactErrors({ name: 'Ada', email: 'ada@example.com', message: 'Bell\u0007' })).toEqual({
+			message: 'Your message has characters in it that can’t be sent.',
+		});
+	});
 });

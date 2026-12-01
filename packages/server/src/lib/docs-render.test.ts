@@ -73,6 +73,19 @@ describe('a docs page’s links', () => {
 	});
 });
 
+describe('a docs page’s links with `&` in them', () => {
+	const render = (markdown: string) => renderDocsPage('ha-dashboards', 'cards', markdown).html;
+
+	test('are escaped once, so they go where they say', () => {
+		expect(render('[q](https://example.com/?a=1&b=2)')).toContain('href="https://example.com/?a=1&amp;b=2"');
+		expect(render('<https://example.com/?a=1&b=2>')).toContain('href="https://example.com/?a=1&amp;b=2"');
+		expect(render('[mail](mailto:x@example.com?subject=a&body=b)')).toContain(
+			'href="mailto:x@example.com?subject=a&amp;body=b"',
+		);
+		expect(render('[gh](../README.md?plain=1&x=2)')).not.toContain('&amp;amp;');
+	});
+});
+
 describe('a docs page’s images', () => {
 	const render = (markdown: string, page = 'cards') => renderDocsPage('ha-dashboards', page, markdown).html;
 

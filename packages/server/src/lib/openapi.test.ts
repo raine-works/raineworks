@@ -145,7 +145,7 @@ describe('the OpenAPI document', () => {
 				name: 'zone',
 				in: 'query',
 				required: true,
-				schema: expect.objectContaining({ enum: ['marketing'] }),
+				schema: expect.objectContaining({ enum: ['marketing', 'admin'] }),
 			}),
 		]);
 		const answer = get?.responses['200']?.content?.['application/json']?.schema;

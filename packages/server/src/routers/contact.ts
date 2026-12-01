@@ -14,14 +14,18 @@ import { CONTACT_LIMIT, rateLimit, rateLimited } from '@raineworks/server/lib/ra
 import { clientIp, userAgent } from '@raineworks/server/lib/request';
 import { validate } from '@raineworks/server/lib/validate';
 import type { AppEnv } from '@raineworks/server/types';
-import { contactSchema } from '@raineworks/tools/contact';
+import { CONTACT_LIMITS, contactSchema } from '@raineworks/tools/contact';
 import { Hono } from 'hono';
 import { describeRoute } from 'hono-openapi';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
 
-/** Larger than any submission the schema allows (with JSON's escaping), refused before it's parsed. */
-const MAX_BODY_BYTES = 10_000;
+/**
+ * Larger than any submission the schema allows, refused before it's parsed. The schema counts characters (UTF-16 code
+ * units) and JSON may write each as six bytes (`\u00e9`; a character outside the BMP is two units, `\ud83d\ude00`), so
+ * every field's limit six times over, and room for the keys, quotes and whitespace around them.
+ */
+export const MAX_BODY_BYTES = Object.values(CONTACT_LIMITS).reduce((sum, limit) => sum + limit * 6, 0) + 1024;
 
 /** What `POST /api/contact` answers once it's taken a message. */
 export const receivedSchema = z

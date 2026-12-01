@@ -61,9 +61,12 @@ describe('releases in a repository', () => {
 	const cwd = process.cwd();
 	const today = Temporal.Now.plainDateISO('UTC');
 	const thisMonth = `${today.year}.${today.month}`;
-	// Who commits and tags there, so it works where git has no identity set (CI).
+	// Who commits and tags there, so it works where git has no identity set (CI); and none of the machine's own git
+	// settings (`tag.gpgSign` would make every tag an annotated, signed one that needs a message and a key).
 	const env = {
 		...Bun.env,
+		GIT_CONFIG_GLOBAL: '/dev/null',
+		GIT_CONFIG_NOSYSTEM: '1',
 		GIT_AUTHOR_NAME: 'Test',
 		GIT_AUTHOR_EMAIL: 'test@example.com',
 		GIT_COMMITTER_NAME: 'Test',

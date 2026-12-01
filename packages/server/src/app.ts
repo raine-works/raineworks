@@ -9,7 +9,7 @@
  * /api/auth/*                  signing in to admin with SAML and out again (routers/auth, lib/saml, lib/session)
  * /api/articles                Raine's articles on X (lib/x; cached an hour; `enabled: false` without X_BEARER_TOKEN)
  * /api/build                   the build a zone is serving, for its update check (lib/spa)
- * /api/docs                   a project's documentation, rendered from its repository (lib/docs; cached five minutes)
+ * /api/docs/<project>         a project's documentation, rendered from its repository (lib/docs; cached five minutes)
  * /api/contact                 the contact form (POST; stored for admin, rate limited by address)
  * /api/projects                Raine's projects: repositories tagged `raineworks` on GitHub (lib/github; cached ten minutes)
  * /api/openapi.json            OpenAPI 3.1 document of every /api route (lib/openapi; cached publicly an hour)
@@ -55,11 +55,25 @@ export const api = new Hono<AppEnv>()
 	.route('/projects', projectsRouter);
 
 /**
- * A project's documentation pages (`/projects/<slug>/docs/<page>`) come from its repository, so the build can't list
- * them: each is served the prerendered docs index of its project, which hydrates as the page and loads it.
+ * Pages the build can't list, each served a prerendered page that hydrates as it and loads it:
+ *
+ * - A project's documentation pages (`/projects/<slug>/docs/<page>`) come from its repository: each gets its project's
+ *   prerendered docs index. Only a name a docs page can have (`DOCS_PAGE_PATTERN`, `@raineworks/tools/docs`) gets it;
+ *   any other path is the 404.
+ * - Admin's messages (`/admin/messages/<id>`) are in the database: each gets the messages page, which is admin's frame
+ *   until the browser knows who's signed in, as every admin page is.
  */
 const PAGE_SHELLS: readonly PageShell[] = [
-	{ match: /^projects\/([a-z0-9-]+)\/docs\/.+$/, file: 'projects/$1/docs/index.html' },
+	{
+		zone: 'marketing',
+		match: /^projects\/([a-z0-9-]+)\/docs\/[a-z0-9-]+(?:\/[a-z0-9-]+)?$/,
+		file: 'projects/$1/docs/index.html',
+	},
+	{
+		zone: 'admin',
+		match: /^messages\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+		file: 'messages/index.html',
+	},
 ];
 
 /** Browser features no zone uses, denied outright. Turn one on here when a zone needs it. */
