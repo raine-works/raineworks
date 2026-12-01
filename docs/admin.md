@@ -1,0 +1,101 @@
+# Admin
+
+The back office at `/admin` (`@raineworks/web-admin`, served by `@raineworks/server` from `/api/admin`): the contact
+form's messages, the announcement on every page of the site, the activity log, and the site's status and caches.
+Only an account at `@raineworks.com` signs in, through Google Workspace with SAML 2.0. Its data is in PostgreSQL
+([database.md](database.md)).
+
+---
+
+## What it does
+
+| Page | What |
+| --- | --- |
+| Dashboard (`/admin/`) | New messages, this week's, archived; the announcement; the latest activity |
+| Messages (`/admin/messages`) | The contact form's messages by state (new, read, archived), newest first. A message opens on its own page, which marks it read; from there: reply by email, archive (or move back to the inbox), mark new, delete after confirming |
+| Announcement (`/admin/announcement`) | A notice on every page of the site: its text, tone (news, good news, heads-up) and an optional link (a page of the site, or `https:`), previewed as the site shows it. It floats over the bottom of each page within a minute, dismissible per visitor |
+| Activity (`/admin/activity`) | Everything done in admin: who, what, when, and the request's id. Append-only |
+| Status (`/admin/status`) | Each zone's build, the server, the database, what's set up (SAML, X), and clearing the caches of GitHub's projects and docs and X's articles |
+
+Every change admin makes writes an activity entry in the same transaction as the change. A message's activity
+entries never hold what it said.
+
+## Signing in
+
+1. `GET /api/auth/saml/sign-in?redirect=/admin/…` sends the browser to Google with a new SAML request. Its id is kept
+   in the database (ten minutes).
+2. Google signs the person in and posts its signed response to `POST /api/auth/saml/acs`.
+3. The server accepts the response only if it is:
+   - signed by the certificate in `SAML_IDP_CERT` (the assertion, at least);
+   - issued by `SAML_IDP_ENTITY_ID`, for this site (its audience), and within its validity window;
+   - a reply to a request this site made, its id claimed atomically, so no response is accepted twice, even across
+     replicas, and an unsolicited (IdP-initiated) one is refused;
+   - an assertion never seen before, its id remembered atomically until it expires;
+   - for an address at `ADMIN_EMAIL_DOMAIN`: exactly that domain, never a subdomain or a lookalike.
+4. It then starts a session and goes back to `redirect`, which must be a path in admin (anything else goes to
+   `/admin/`). A response it refuses goes back to the sign-in page saying why; the details are logged, never shown.
+
+**The session** is a random 32-byte token in a cookie that is `HttpOnly`, `SameSite=Lax`, `Secure` and `__Host-`
+over HTTPS, and lasts `ADMIN_SESSION_HOURS` (12). Only the token's SHA-256 is stored, so a copy of the table signs no
+one in. Every admin request checks the session again, and that its address is still allowed.
+
+**Changes** (anything but `GET`) also need the site's own `Origin` (`PUBLIC_URL`): with `SameSite=Lax`, another site
+can't make a signed-in browser change anything. Admin's answers are never cached (`no-store`).
+
+**Rate limits**, by the client's address, in the database (shared across replicas): signing in 20 times in 10 minutes,
+the contact form 5. Behind a proxy, set `TRUST_PROXY_HEADERS` so the address is the client's, not the proxy's. The
+SSH app sends its messages through the same `POST /api/contact`, so everyone messaging over SSH shares the SSH
+server's address, and its one limit (on top of the SSH app's own, a message a minute per session).
+
+### Without SAML
+
+Without the three `SAML_IDP_*` settings, signing in says it isn't set up. In development (`NODE_ENV=development`) with
+`ADMIN_DEV_EMAIL` set (`packages/server/.env.example` sets `dev@raineworks.com`), signing in signs in as that address
+at once, with no identity provider. The server refuses to start with `ADMIN_DEV_EMAIL` set in production.
+
+## Setting up Google Workspace
+
+In the [Google Admin console](https://admin.google.com): **Apps → Web and mobile apps → Add app → Add custom SAML
+app**.
+
+1. **App details:** name it `raineworks admin`.
+2. **Google identity provider details:** copy the **SSO URL** (`SAML_IDP_SSO_URL`) and **Entity ID**
+   (`SAML_IDP_ENTITY_ID`), and download the **certificate** (`SAML_IDP_CERT`: the PEM, or its base64 body on one line).
+3. **Service provider details:**
+   - ACS URL: `https://raineworks.com/api/auth/saml/acs`
+   - Entity ID: `https://raineworks.com/api/auth/saml/metadata`
+   - Name ID format: `EMAIL`; Name ID: **Basic Information → Primary email**
+   - Signed response: either (the assertion is signed either way, and that's what's checked).
+4. **Attribute mapping** (optional, for the name admin shows): First name → `firstName`, Last name → `lastName`.
+5. **User access:** turn the app on for everyone, or the organisational unit that should have admin.
+
+`GET /api/auth/saml/metadata` serves the site's own metadata once SAML is set up, if you'd rather upload it.
+
+## Deploying
+
+Admin needs a PostgreSQL 18 database and the settings below on the server (`packages/server/src/lib/env.ts`). In
+Dokploy, create a PostgreSQL service for it; its user is the database's owner.
+
+| Setting | What |
+| --- | --- |
+| `DATABASE_URL` | The database, as the server's own login (below). **Required** |
+| `DATABASE_MIGRATE_URL` | The same database as its owner: pending migrations are applied as the server starts |
+| `PUBLIC_URL` | `https://raineworks.com` (the default): SAML's addresses, and the origin changes must come from |
+| `TRUST_PROXY_HEADERS` | `true` behind Dokploy's Traefik (the client's address is the last `X-Forwarded-For` hop), or `cloudflare` behind Cloudflare. Only when that proxy is the only way in |
+| `SAML_IDP_SSO_URL`, `SAML_IDP_ENTITY_ID`, `SAML_IDP_CERT` | From Google (above): all three, or none |
+| `ADMIN_EMAIL_DOMAIN` | Who may sign in: `raineworks.com` (the default) |
+| `ADMIN_SESSION_HOURS` | How long a session lasts: 12 (the default) |
+
+**The server's login.** The `raineworks_server` role exists once the first migration has run, so the first deploy
+uses the owner for both URLs. Then, as the owner (Dokploy's terminal for the database, `psql`), make a login of the
+server's own with a password from your password manager:
+
+```sql
+CREATE ROLE raineworks_server_login LOGIN PASSWORD '<a new password>' IN ROLE raineworks_server;
+```
+
+Then point `DATABASE_URL` at it (`postgres://raineworks_server_login:<password>@<host>:5432/<database>`), keep
+`DATABASE_MIGRATE_URL` as the owner's, and redeploy. From then on the server can only do what its role is granted
+([database.md](database.md#roles)).
+
+**Backups.** The messages and the activity log are only in this database: turn on Dokploy's scheduled backups for it.
