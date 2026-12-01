@@ -29,9 +29,13 @@ entries never hold what it said.
    - signed by the certificate in `SAML_IDP_CERT` (the assertion, at least);
    - issued by `SAML_IDP_ENTITY_ID`, for this site (its audience), and within its validity window;
    - a reply to a request this site made, its id claimed atomically, so no response is accepted twice, even across
-     replicas, and an unsolicited (IdP-initiated) one is refused;
+     replicas;
    - an assertion never seen before, its id remembered atomically until it expires;
    - for an address at `ADMIN_EMAIL_DOMAIN`: exactly that domain, never a subdomain or a lookalike.
+
+   A response Google sends unasked (its app tile in the Google apps menu, or "Test SAML login") is never trusted. The
+   server answers it by starting a sign-in of its own (step 1), which Google answers at once for someone already
+   signed in to it: the tile signs in, a moment later, through a response the site asked for.
 4. It then starts a session and goes back to `redirect`, which must be a path in admin (anything else goes to
    `/admin/`). A response it refuses goes back to the sign-in page saying why; the details are logged, never shown.
 

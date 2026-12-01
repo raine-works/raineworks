@@ -9,7 +9,9 @@
  *   `redirect` (a path in admin, else admin's home) once signed in. Without SAML set up: in development, a session for
  *   `ADMIN_DEV_EMAIL` at once; anywhere else, admin's sign-in page saying it isn't available.
  * - `POST /saml/acs`: where the identity provider posts its response. A valid one for an admin's address starts a
- *   session; anything else goes back to the sign-in page with why, its details logged, never shown.
+ *   session; anything else goes back to the sign-in page with why, its details logged, never shown. One it sent unasked
+ *   (its app tile) is never trusted: it starts a sign-in of the site's own instead, which comes straight back signed in
+ *   when the person is signed in to the identity provider already.
  *
  * @module routers/auth
  */
@@ -24,7 +26,7 @@ import {
 	textResponse,
 } from '@raineworks/server/lib/openapi';
 import { rateLimit, rateLimited, SIGN_IN_LIMIT } from '@raineworks/server/lib/rate-limit';
-import { samlSettings, serviceProvider, verifyResponse } from '@raineworks/server/lib/saml';
+import { isUnsolicited, samlSettings, serviceProvider, verifyResponse } from '@raineworks/server/lib/saml';
 import { endSession, isAdminEmail, readSession, startSession } from '@raineworks/server/lib/session';
 import { validate } from '@raineworks/server/lib/validate';
 import { forbidden, unauthorized } from '@raineworks/server/middleware/admin';
@@ -178,9 +180,11 @@ export const authRouter = new Hono<AppEnv>()
 			operationId: 'samlAssertionConsumer',
 			summary: 'Where the identity provider posts its response',
 			description:
-				'The identity provider’s side of signing in, not called by anything else: a valid response for an admin’s address starts a session and goes back to admin; anything else goes back to the sign-in page with why.',
+				'The identity provider’s side of signing in, not called by anything else: a valid response for an admin’s address starts a session and goes back to admin; anything else goes back to the sign-in page with why. A response sent unasked (the identity provider’s app tile) is never trusted: it starts a sign-in from the site instead.',
 			responses: {
-				303: redirectResponse('Back to admin, signed in; or to the sign-in page, saying why not.'),
+				303: redirectResponse(
+					'Back to admin, signed in; to the sign-in page, saying why not; or, for a response sent unasked, to start signing in from the site.',
+				),
 				400: invalidRequest,
 				413: errorResponse('The response is too large to be one.', 'payload_too_large'),
 				500: internalError,
@@ -202,6 +206,11 @@ export const authRouter = new Hono<AppEnv>()
 			const settings = samlSettings();
 			if (!settings) return c.redirect(signInFailed('unavailable'), 303);
 			const { SAMLResponse, RelayState } = c.req.valid('form');
+			// Sent unasked (the identity provider's app tile): ask for a sign-in of the site's own instead. Its reply always
+			// says what it answers, so this never comes round again.
+			if (isUnsolicited(SAMLResponse)) {
+				return c.redirect(`/api/auth/saml/sign-in?redirect=${encodeURIComponent(signInReturn(RelayState))}`, 303);
+			}
 			const { data: identity, error } = await tryCatch(() => verifyResponse(settings, SAMLResponse));
 			if (error) {
 				console.warn(`A SAML response was refused (request ${c.var.requestId}): ${error.message}`);

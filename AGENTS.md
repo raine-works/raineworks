@@ -107,7 +107,8 @@ Detail: [docs/admin.md](docs/admin.md). Each of these has a test; keep them gree
   (`unauthorized`, `forbidden`): `lib/openapi.test.ts` checks every admin route does. Never add an admin route outside
   that router.
 - Sign-in is SAML only (`lib/saml`): signed assertions, from the configured issuer, for this audience, in reply to this
-  site's own request, never replayed. Don't relax any of these, or add IdP-initiated sign-in.
+  site's own request, never replayed. Don't relax any of these. A response sent unasked (IdP-initiated) is never
+  verified or trusted: it only starts a sign-in from the site (`isUnsolicited`).
 - Session tokens are stored only as their SHA-256 (`lib/session`); the cookie stays `HttpOnly`, `SameSite=Lax`, and
   `__Host-`/`Secure` over HTTPS.
 - `ADMIN_DEV_EMAIL` (signing in without an identity provider) works only in development and tests; `lib/env` refuses

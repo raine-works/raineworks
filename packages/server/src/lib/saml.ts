@@ -8,8 +8,9 @@
  * - **Signed** by the identity provider's certificate (`SAML_IDP_CERT`), its assertion at least, and issued by it
  *   (`SAML_IDP_ENTITY_ID`), for this service provider (its audience), within its validity window (5 s of clock skew).
  * - **A reply to a request this site made**, in the last ten minutes: each request's id is kept in the database's
- *   cache and claimed atomically when its response arrives, so a response is accepted once, across every replica, and
- *   one the identity provider sent unasked (IdP-initiated) is refused.
+ *   cache and claimed atomically when its response arrives, so a response is accepted once, across every replica. One
+ *   the identity provider sent unasked (IdP-initiated: its app tile) is never accepted: the ACS answers it by starting
+ *   a sign-in of the site's own instead (`isUnsolicited`), which the identity provider answers at once.
  * - **An assertion never seen before**: each one's id is remembered (atomically) until it expires, so a copy replayed
  *   is refused even within its window.
  * - **For an admin's address**: its NameID an email address at `ADMIN_EMAIL_DOMAIN` (`lib/session.isAdminEmail`).
@@ -20,6 +21,7 @@
 import { type CacheProvider, SAML, ValidateInResponseTo } from '@node-saml/node-saml';
 import { database } from '@raineworks/server/lib/db';
 import { env } from '@raineworks/server/lib/env';
+import { tryCatch } from '@raineworks/tools/prototypes';
 
 /** How long a sign-in request may wait for its response. */
 export const REQUEST_TTL_MS = 10 * 60_000;
@@ -100,6 +102,18 @@ export function serviceProvider(settings: SamlSettings): SAML {
 		digestAlgorithm: 'sha256',
 		disableRequestedAuthnContext: true,
 	});
+}
+
+/**
+ * Whether a response replies to no request: one the identity provider sent unasked (IdP-initiated: Google's app tile,
+ * its "Test SAML login"), its outermost element without `InResponseTo`. Nothing in it is trusted, or even verified:
+ * the ACS answers it by starting a sign-in of the site's own, which the identity provider answers properly. A
+ * response that can't be read isn't one (`verifyResponse` refuses it).
+ */
+export function isUnsolicited(samlResponse: string): boolean {
+	const { data: xml } = tryCatch(() => Buffer.from(samlResponse, 'base64').toString('utf8'));
+	const root = xml ? /<(?:[A-Za-z_][\w.-]*:)?Response\b[^>]*>/.exec(xml)?.[0] : undefined;
+	return root !== undefined && !/\sInResponseTo\s*=/.test(root);
 }
 
 /** Who a verified response says signed in: their address, and their name when the identity provider sends one. */
