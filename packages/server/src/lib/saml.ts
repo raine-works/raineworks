@@ -112,7 +112,9 @@ export function serviceProvider(settings: SamlSettings): SAML {
  */
 export function isUnsolicited(samlResponse: string): boolean {
 	const { data: xml } = tryCatch(() => Buffer.from(samlResponse, 'base64').toString('utf8'));
-	const root = xml ? /<(?:[A-Za-z_][\w.-]*:)?Response\b[^>]*>/.exec(xml)?.[0] : undefined;
+	// `[^<>]`, not `[^>]`: anyone may post here, and `<Response<Response…` with no `>` would make every start scan to
+	// the end and back (quadratic: seconds of a blocked server). XML allows no `<` in a tag, so this stops at the next.
+	const root = xml ? /<(?:[A-Za-z_][\w.-]*:)?Response\b[^<>]*>/.exec(xml)?.[0] : undefined;
 	return root !== undefined && !/\sInResponseTo\s*=/.test(root);
 }
 

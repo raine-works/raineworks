@@ -47,7 +47,7 @@ one in. Every admin request checks the session again, and that its address is st
 can't make a signed-in browser change anything. Admin's answers are never cached (`no-store`).
 
 **Rate limits**, by the client's address, in the database (shared across replicas): signing in 20 times in 10 minutes,
-the contact form 5. Behind a proxy, set `TRUST_PROXY_HEADERS` so the address is the client's, not the proxy's. The
+the contact form 5; posting to the ACS shares signing in's limit. Behind a proxy, set `TRUST_PROXY_HEADERS` so the address is the client's, not the proxy's. The
 SSH app sends its messages through the same `POST /api/contact`, so everyone messaging over SSH shares the SSH
 server's address, and its one limit (on top of the SSH app's own, a message a minute per session).
 

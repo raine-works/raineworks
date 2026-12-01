@@ -187,6 +187,7 @@ export const authRouter = new Hono<AppEnv>()
 				),
 				400: invalidRequest,
 				413: errorResponse('The response is too large to be one.', 'payload_too_large'),
+				429: rateLimited,
 				500: internalError,
 			},
 		}),
@@ -195,6 +196,8 @@ export const authRouter = new Hono<AppEnv>()
 			onError: (c) =>
 				c.json({ error: { code: 'payload_too_large', message: 'That response is too large.' } } as const, 413),
 		}),
+		// Anyone can post here without signing in: limited like starting a sign-in, by address.
+		rateLimit(SIGN_IN_LIMIT),
 		validate(
 			'form',
 			z.object({

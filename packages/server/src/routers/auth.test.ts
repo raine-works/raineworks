@@ -145,6 +145,17 @@ describe('signing in with SAML', () => {
 		}
 	});
 
+	test('answers a body made to make its checks slow at once: they take time in proportion to it, never its square', async () => {
+		const crafted = Buffer.from('<Response'.repeat(15_000)).toString('base64');
+		const started = performance.now();
+		const back = await postResponse(crafted);
+		expect(performance.now() - started).toBeLessThan(250);
+		expect(back.headers.get('location')).toBe('/admin/sign-in?error=invalid_response');
+		const at = performance.now();
+		expect(isUnsolicited(crafted)).toBe(false);
+		expect(performance.now() - at).toBeLessThan(50);
+	});
+
 	test('takes only a response with no reply in it as unsolicited: garbage, or a forged reply, is refused', async () => {
 		for (const samlResponse of ['not base64 at all!', Buffer.from('<nope/>').toString('base64')]) {
 			expect((await postResponse(samlResponse)).headers.get('location')).toBe('/admin/sign-in?error=invalid_response');
