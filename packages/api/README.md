@@ -18,5 +18,5 @@ const response = await api.api.build.$get({ query: { zone: 'marketing' } });
 if (response.ok) console.log(await response.json());
 ```
 
-The server is imported for its type only, so nothing server-side is bundled. Once the app has sign-in, this is where
-the session belongs: a client that holds it, and a `fetch` that attaches it and refreshes it on a 401.
+The server is imported for its type only, so nothing server-side is bundled. Admin's session is an `HttpOnly` cookie
+the browser sends to its own origin, so the client holds nothing for it ([docs/admin.md](../../docs/admin.md)).
