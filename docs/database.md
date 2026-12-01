@@ -39,7 +39,7 @@ handle; inside `transaction`, `tx` has the same namespaces bound to the transact
 ```
 packages/database/
   src/migrations/NNNN_name.sql   -- up / -- down; listed in src/migrations/index.ts (embedded as text)
-  src/migrator.ts                Migrator: up, down, status, under an advisory lock
+  src/migrator.ts                Migrator: up, down, status (under an advisory lock); pending (read only)
   src/client.ts                  Database, createDatabase
   src/contracts/*.ts             row and input shapes, enum tuples
   src/queries/*.ts               create<Name>Queries(sql): the only place SQL is written
@@ -86,7 +86,8 @@ bun run migrate down     # roll back the latest
 - The tests roll every migration back and apply them again (`migrator.test.ts`), so a broken `-- down` fails.
 
 In production the server applies pending migrations as it starts, as the owner (`DATABASE_MIGRATE_URL`), before it
-serves anything. The migrations are imported as text, so the standalone binary carries them.
+serves anything. Without `DATABASE_MIGRATE_URL` it migrates nothing: it only asks, read-only and as its own login,
+whether any are pending (`Migrator.pending`), and warns when they are. The migrations are imported as text, so the standalone binary carries them.
 
 ## Roles
 
@@ -99,7 +100,8 @@ The server connects as a login of its own, granted the `raineworks_server` role 
 | `site_settings` | read, add, change, delete |
 | `core.activity` | read and add, never change |
 | `core.cache` | everything |
-| anything else | nothing: no schema changes, no `core.migrations` |
+| `core.migrations` | read, never change (`0004_migrations_read`) |
+| anything else | nothing: no schema changes |
 
 `0002_roles` refuses a `raineworks_server` role that already exists with more power (a superuser, `BYPASSRLS`,
 `CREATEROLE`, `CREATEDB`): roles belong to the cluster, not the database. `src/roles.test.ts` runs as the role and

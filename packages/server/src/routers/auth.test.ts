@@ -7,6 +7,7 @@ import { isAdminEmail, sessionCookieName } from '@raineworks/server/lib/session'
 import { signInReturn } from '@raineworks/server/routers/auth';
 import { ORIGIN, sessionFor, testApp } from '@raineworks/server/test/admin';
 import { makeKeyPair, requestIdOf, TEST_IDP, testIdentityProvider } from '@raineworks/server/test/saml-idp';
+import { parseEnv } from '@raineworks/tools/env';
 
 const { request } = testApp();
 const idp = testIdentityProvider(ORIGIN);
@@ -189,8 +190,13 @@ describe('without SAML set up', () => {
 	});
 
 	test('a setting passed blank (as Dokploy passes one it has no value for) is unset', () => {
-		const parsed = envSchema.parse({
+		const parsed = parseEnv(envSchema, {
 			NODE_ENV: 'production',
+			PORT: '',
+			TRUST_PROXY_HEADERS: '',
+			ADMIN_SESSION_HOURS: '',
+			PGMAX_POOL: '',
+			SHUTDOWN_DRAIN_MS: '',
 			DATABASE_URL: 'postgres://x@y/z',
 			DATABASE_MIGRATE_URL: '',
 			PUBLIC_URL: '',
@@ -200,7 +206,15 @@ describe('without SAML set up', () => {
 			ADMIN_DEV_EMAIL: '',
 			X_BEARER_TOKEN: '',
 		});
-		expect(parsed).toMatchObject({ PUBLIC_URL: 'https://raineworks.com', DATABASE_MIGRATE_URL: undefined });
+		expect(parsed).toMatchObject({
+			PORT: 3032,
+			TRUST_PROXY_HEADERS: 'none',
+			ADMIN_SESSION_HOURS: 12,
+			PGMAX_POOL: 10,
+			PUBLIC_URL: 'https://raineworks.com',
+			SHUTDOWN_DRAIN_MS: 5_000,
+		});
+		expect(parsed.DATABASE_MIGRATE_URL).toBeUndefined();
 		expect(parsed.SAML_IDP_SSO_URL).toBeUndefined();
 		expect(parsed.ADMIN_DEV_EMAIL).toBeUndefined();
 	});
