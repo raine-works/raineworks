@@ -29,9 +29,13 @@ entries never hold what it said.
    - signed by the certificate in `SAML_IDP_CERT` (the assertion, at least);
    - issued by `SAML_IDP_ENTITY_ID`, for this site (its audience), and within its validity window;
    - a reply to a request this site made, its id claimed atomically, so no response is accepted twice, even across
-     replicas, and an unsolicited (IdP-initiated) one is refused;
+     replicas;
    - an assertion never seen before, its id remembered atomically until it expires;
    - for an address at `ADMIN_EMAIL_DOMAIN`: exactly that domain, never a subdomain or a lookalike.
+
+   A response Google sends unasked (its app tile in the Google apps menu, or "Test SAML login") is never trusted. The
+   server answers it by starting a sign-in of its own (step 1), which Google answers at once for someone already
+   signed in to it: the tile signs in, a moment later, through a response the site asked for.
 4. It then starts a session and goes back to `redirect`, which must be a path in admin (anything else goes to
    `/admin/`). A response it refuses goes back to the sign-in page saying why; the details are logged, never shown.
 
@@ -43,7 +47,7 @@ one in. Every admin request checks the session again, and that its address is st
 can't make a signed-in browser change anything. Admin's answers are never cached (`no-store`).
 
 **Rate limits**, by the client's address, in the database (shared across replicas): signing in 20 times in 10 minutes,
-the contact form 5. Behind a proxy, set `TRUST_PROXY_HEADERS` so the address is the client's, not the proxy's. The
+the contact form 5; posting to the ACS shares signing in's limit. Behind a proxy, set `TRUST_PROXY_HEADERS` so the address is the client's, not the proxy's. The
 SSH app sends its messages through the same `POST /api/contact`, so everyone messaging over SSH shares the SSH
 server's address, and its one limit (on top of the SSH app's own, a message a minute per session).
 

@@ -2,7 +2,8 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 
 import { emptyTables, testDatabase } from '@raineworks/database/test/database';
 import { envSchema } from '@raineworks/server/lib/env';
-import { useSamlSettings } from '@raineworks/server/lib/saml';
+import { SIGN_IN_LIMIT } from '@raineworks/server/lib/rate-limit';
+import { isUnsolicited, useSamlSettings } from '@raineworks/server/lib/saml';
 import { isAdminEmail, sessionCookieName } from '@raineworks/server/lib/session';
 import { signInReturn } from '@raineworks/server/routers/auth';
 import { ORIGIN, sessionFor, testApp } from '@raineworks/server/test/admin';
@@ -110,11 +111,72 @@ describe('signing in with SAML', () => {
 		expect(results.filter((response) => response.headers.get('set-cookie') !== null)).toHaveLength(1);
 	});
 
-	test('refuses what it didn’t ask for: unsolicited, or a reply to a request it never made', async () => {
-		for (const inResponseTo of [null, '_never-asked']) {
-			const back = await postResponse(idp.response({ email: 'raine@raineworks.com', inResponseTo }));
-			expect(back.headers.get('location')).toBe('/admin/sign-in?error=invalid_response');
+	test('refuses a reply to a request it never made', async () => {
+		const back = await postResponse(idp.response({ email: 'raine@raineworks.com', inResponseTo: '_never-asked' }));
+		expect(back.headers.get('location')).toBe('/admin/sign-in?error=invalid_response');
+		expect(back.headers.get('set-cookie')).toBeNull();
+	});
+
+	test('never trusts a response sent unasked (the app tile): it starts a sign-in of its own, which signs in', async () => {
+		const tile = await postResponse(
+			idp.response({ email: 'raine@raineworks.com', inResponseTo: null }),
+			'/admin/status',
+		);
+		expect(tile.status).toBe(303);
+		expect(tile.headers.get('set-cookie')).toBeNull();
+		expect(tile.headers.get('location')).toBe('/api/auth/saml/sign-in?redirect=%2Fadmin%2Fstatus');
+
+		// Following it, as the browser does: a request of the site's own, answered by the identity provider.
+		const start = await request(tile.headers.get('location') ?? '');
+		const id = requestIdOf(start.headers.get('location') ?? '');
+		const back = await postResponse(idp.response({ email: 'raine@raineworks.com', inResponseTo: id }), '/admin/status');
+		expect(back.headers.get('location')).toBe('/admin/status');
+		expect(back.headers.get('set-cookie')).toStartWith(`${sessionCookieName()}=`);
+	});
+
+	test('sends a response sent unasked only to start a sign-in, back to a page of admin, whoever it names', async () => {
+		for (const [email, relayState] of [
+			['raine@gmail.com', 'https://evil.example/phish'],
+			['raine@raineworks.com', '//evil.example'],
+			['raine@raineworks.com', ''],
+		] as const) {
+			const tile = await postResponse(idp.response({ email, inResponseTo: null }), relayState);
+			expect(tile.headers.get('location')).toBe('/api/auth/saml/sign-in?redirect=%2Fadmin');
+			expect(tile.headers.get('set-cookie')).toBeNull();
 		}
+	});
+
+	test('limits posts to the ACS by address, one count with starting sign-ins, so anyone can’t post without end', async () => {
+		for (let started = 0; started < SIGN_IN_LIMIT.limit - 1; started++) {
+			expect((await request('/api/auth/saml/sign-in')).status).toBe(302);
+		}
+		expect((await postResponse('PHg+PC94Pg==')).status).toBe(303);
+		for (const response of [await postResponse('PHg+PC94Pg=='), await request('/api/auth/saml/sign-in')]) {
+			expect(response.status).toBe(429);
+			expect(Number(response.headers.get('retry-after'))).toBeGreaterThan(0);
+			expect(await response.json()).toMatchObject({ error: { code: 'rate_limited' } });
+		}
+	});
+
+	test('answers a body made to make its checks slow at once: they take time in proportion to it, never its square', async () => {
+		const crafted = Buffer.from('<Response'.repeat(15_000)).toString('base64');
+		const started = performance.now();
+		const back = await postResponse(crafted);
+		expect(performance.now() - started).toBeLessThan(250);
+		expect(back.headers.get('location')).toBe('/admin/sign-in?error=invalid_response');
+		const at = performance.now();
+		expect(isUnsolicited(crafted)).toBe(false);
+		expect(performance.now() - at).toBeLessThan(50);
+	});
+
+	test('takes only a response with no reply in it as unsolicited: garbage, or a forged reply, is refused', async () => {
+		for (const samlResponse of ['not base64 at all!', Buffer.from('<nope/>').toString('base64')]) {
+			expect((await postResponse(samlResponse)).headers.get('location')).toBe('/admin/sign-in?error=invalid_response');
+		}
+		const forged = idp.response({ email: 'raine@raineworks.com', inResponseTo: null }, makeKeyPair().key);
+		expect((await postResponse(forged)).headers.get('location')).toStartWith('/api/auth/saml/sign-in');
+		expect(isUnsolicited(idp.response({ email: 'a@raineworks.com', inResponseTo: '_x' }))).toBe(false);
+		expect(isUnsolicited(idp.response({ email: 'a@raineworks.com', inResponseTo: null }))).toBe(true);
 	});
 
 	test('refuses a response tampered with, or signed by anyone else', async () => {

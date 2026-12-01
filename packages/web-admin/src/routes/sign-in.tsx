@@ -18,8 +18,9 @@ const route = getRouteApi('/sign-in');
 export function SignInPage() {
 	useDocumentTitle('Sign in');
 	const { error } = route.useSearch();
-	const message = signInErrorMessage(error);
 	const session = useQuery(sessionQuery());
+	// Signed in after all (the error is from an earlier try, or the link was kept): nothing went wrong to say.
+	const message = session.data ? null : signInErrorMessage(error);
 	return (
 		<div className="mx-auto flex max-w-md flex-col py-10">
 			<Card>
