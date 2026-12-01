@@ -143,3 +143,38 @@ export function timeAgo(iso: string, now: number): string {
 /** A date and time in full, for a tooltip or a detail: "30 Nov 2026, 23:51". */
 export const fullDateTime = (iso: string): string =>
 	new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+
+/** The subject a reply goes with. */
+export const REPLY_SUBJECT = 'Re: your message on raineworks.com';
+
+/** The most of a message a reply quotes, in characters: enough to remember it, short enough for a link any browser opens. */
+const QUOTE_LIMIT = 1_500;
+
+/** A reply's text: room to write, then the message quoted, `>` before each line, cut at {@link QUOTE_LIMIT}. */
+export function replyBody(message: { name: string; message: string; createdAt: string }): string {
+	// By characters (code points), never UTF-16 units: half an emoji is a lone surrogate, which `encodeURIComponent`
+	// refuses, and the page builds these links as it renders.
+	const characters = Array.from(message.message);
+	const text = characters.length > QUOTE_LIMIT ? `${characters.slice(0, QUOTE_LIMIT).join('')}…` : message.message;
+	const quoted = text
+		.split(/\r?\n/)
+		.map((line) => `> ${line}`)
+		.join('\n');
+	return `\n\n\nOn ${fullDateTime(message.createdAt)}, ${message.name} wrote:\n${quoted}`;
+}
+
+/**
+ * Where replying to a message goes: Gmail's compose window (the team's mail is Google Workspace) and the device's own
+ * mail app (`mailto:`), each with the address, the subject and the message quoted. The address keeps its `@`: some mail
+ * apps don't read it escaped.
+ */
+export function replyLinks(message: { name: string; email: string; message: string; createdAt: string }): {
+	gmail: string;
+	mailto: string;
+} {
+	const body = replyBody(message);
+	const gmail = new URLSearchParams({ view: 'cm', fs: '1', to: message.email, su: REPLY_SUBJECT, body });
+	const address = encodeURIComponent(message.email).replaceAll('%40', '@');
+	const query = `subject=${encodeURIComponent(REPLY_SUBJECT)}&body=${encodeURIComponent(body)}`;
+	return { gmail: `https://mail.google.com/mail/?${gmail}`, mailto: `mailto:${address}?${query}` };
+}
