@@ -36,7 +36,8 @@ bytes, so about one key in 256 it makes is malformed.
   client addresses: publish the port directly or use an L4 passthrough that keeps the source IP. Behind a proxy that
   rewrites it (PROXY protocol isn't supported), every visitor shares one bucket: raise the limits then.
 - Contact messages go to the site's `POST /api/contact` at `RAINEWORKS_API_URL` (default `https://raineworks.com`;
-  in development, the local server), one a minute per session. The projects come from the same API.
+  in development, the local server), one a minute per session. The site limits messages per address, and every
+  session's come from the SSH server's, so they share one budget. The projects come from the same API.
 
 ## The build and its licences
 

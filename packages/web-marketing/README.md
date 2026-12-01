@@ -34,7 +34,8 @@ A project's **documentation** is its repository's `docs/` Markdown, fetched and 
 that page (`PageShell`) and loaded in the browser.
 
 The layout (`src/components/site-shell.tsx`) is the header (logo, pages, theme, phone menu) and footer (version
-opening About, social links, coffee). Every page but Home loads lazily. Every page is prerendered (`src/prerender.tsx`)
+opening About, social links, coffee), with admin's announcement floating over the bottom of every page
+(`src/components/site-announcement.tsx`: loaded in the browser, dismissible). Every page but Home loads lazily. Every page is prerendered (`src/prerender.tsx`)
 with the head its route declares (`staticData.head` in `src/router.tsx`: title, description, share card; Home adds
 Raine as schema.org JSON-LD). The projects load in the browser, never prerendered: placeholder cards hold their place until they're in.
 
