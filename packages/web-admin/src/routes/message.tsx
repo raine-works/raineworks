@@ -1,5 +1,6 @@
 /**
- * One message (`/admin/messages/<id>`): who sent it and when, what it says, and what to do with it: reply by email,
+ * One message (`/admin/messages/<id>`): who sent it and when, what it says, and what to do with it: reply (in Gmail,
+ * the team's mail, or the device's mail app; or copy the address),
  * mark it new again, archive it (or bring it back), or delete it, after saying so. Opening a new one marks it read.
  *
  * @module routes/message
@@ -21,10 +22,18 @@ import {
 import { api, errorMessage, queryClient } from '@raineworks/ui/lib/api';
 import { StatusBadge } from '@raineworks/web-admin/components/status-badge';
 import { TimeAgo } from '@raineworks/web-admin/components/time-ago';
-import { call, messageQuery, type MessageStatus } from '@raineworks/web-admin/lib/admin';
+import { call, messageQuery, type MessageStatus, replyLinks } from '@raineworks/web-admin/lib/admin';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
-import { ArchiveIcon, ArchiveRestoreIcon, ArrowLeftIcon, MailIcon, MailOpenIcon, Trash2Icon } from 'lucide-react';
+import {
+	ArchiveIcon,
+	ArchiveRestoreIcon,
+	ArrowLeftIcon,
+	CopyIcon,
+	MailIcon,
+	MailOpenIcon,
+	Trash2Icon,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -41,6 +50,21 @@ function NotFound() {
 				<Link to="/messages">Back to the messages</Link>
 			</Button>
 		</div>
+	);
+}
+
+/** Copies the sender's address, for replying from anywhere else. */
+function CopyAddress({ email }: { email: string }) {
+	const copy = () =>
+		void navigator.clipboard.writeText(email).then(
+			() => toast.success('Address copied.'),
+			() => toast.error('Couldn’t copy the address: select it above instead.'),
+		);
+	return (
+		<Button variant="outline" onClick={copy}>
+			<CopyIcon />
+			Copy address
+		</Button>
 	);
 }
 
@@ -133,13 +157,13 @@ export function MessagePage() {
 						</Card>
 						<div className="flex flex-wrap gap-2">
 							<Button asChild>
-								<a
-									href={`mailto:${encodeURIComponent(message.email)}?subject=${encodeURIComponent('Re: your message on raineworks.com')}`}
-								>
+								<a href={replyLinks(message).gmail} target="_blank" rel="noopener noreferrer">
 									<MailIcon />
-									Reply by email
+									Reply in Gmail
+									<span className="sr-only"> (opens in a new tab)</span>
 								</a>
 							</Button>
+							<CopyAddress email={message.email} />
 							{message.status === 'archived' ? (
 								<Button variant="outline" onClick={() => move.mutate('read')} disabled={move.isPending}>
 									<ArchiveRestoreIcon />
@@ -159,6 +183,13 @@ export function MessagePage() {
 							)}
 							<DeleteButton id={message.id} name={message.name} />
 						</div>
+						<p className="-mt-2 text-sm text-muted-foreground">
+							Or reply from{' '}
+							<a href={replyLinks(message).mailto} className="item-link underline underline-offset-4">
+								your mail app
+							</a>
+							.
+						</p>
 						{(message.ipAddress || message.userAgent) && (
 							<dl className="grid gap-1 text-xs text-muted-foreground sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-4">
 								{message.ipAddress && (
