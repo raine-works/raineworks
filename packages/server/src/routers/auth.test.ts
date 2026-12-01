@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 
 import { emptyTables, testDatabase } from '@raineworks/database/test/database';
 import { envSchema } from '@raineworks/server/lib/env';
+import { SIGN_IN_LIMIT } from '@raineworks/server/lib/rate-limit';
 import { isUnsolicited, useSamlSettings } from '@raineworks/server/lib/saml';
 import { isAdminEmail, sessionCookieName } from '@raineworks/server/lib/session';
 import { signInReturn } from '@raineworks/server/routers/auth';
@@ -142,6 +143,18 @@ describe('signing in with SAML', () => {
 			const tile = await postResponse(idp.response({ email, inResponseTo: null }), relayState);
 			expect(tile.headers.get('location')).toBe('/api/auth/saml/sign-in?redirect=%2Fadmin');
 			expect(tile.headers.get('set-cookie')).toBeNull();
+		}
+	});
+
+	test('limits posts to the ACS by address, one count with starting sign-ins, so anyone can’t post without end', async () => {
+		for (let started = 0; started < SIGN_IN_LIMIT.limit - 1; started++) {
+			expect((await request('/api/auth/saml/sign-in')).status).toBe(302);
+		}
+		expect((await postResponse('PHg+PC94Pg==')).status).toBe(303);
+		for (const response of [await postResponse('PHg+PC94Pg=='), await request('/api/auth/saml/sign-in')]) {
+			expect(response.status).toBe(429);
+			expect(Number(response.headers.get('retry-after'))).toBeGreaterThan(0);
+			expect(await response.json()).toMatchObject({ error: { code: 'rate_limited' } });
 		}
 	});
 
