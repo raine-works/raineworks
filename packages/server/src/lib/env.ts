@@ -17,6 +17,12 @@ import { z } from 'zod';
 
 loadEnvFiles(join(import.meta.dir, '../..'));
 
+/**
+ * Blank is unset: a platform that passes every variable it knows of (Dokploy's compose, `${SAML_IDP_SSO_URL:-}`) gives
+ * an empty string for one it hasn't been given a value for.
+ */
+const blankIsUnset = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? undefined : value);
+
 /** A setting that's text when set: blank is the same as unset. */
 const optionalText = z
 	.string()
@@ -59,7 +65,7 @@ export const envSchema = baseEnvSchema
 		 * The same database as its owner, to apply pending migrations as the server starts (an advisory lock keeps two
 		 * starting at once from both applying them). Unset: the server migrates nothing, and says so if any are pending.
 		 */
-		DATABASE_MIGRATE_URL: databaseUrlSchema.optional(),
+		DATABASE_MIGRATE_URL: z.preprocess(blankIsUnset, databaseUrlSchema.optional()),
 		/** Most connections the server opens to the database. */
 		PGMAX_POOL: z.coerce.number().int().min(1).max(100).default(10),
 		/**
@@ -67,10 +73,13 @@ export const envSchema = baseEnvSchema
 		 * changes must come from, and whether its cookie is `Secure`. Unset: `https://raineworks.com`, or
 		 * `http://localhost:<PORT>` in development.
 		 */
-		PUBLIC_URL: z
-			.url({ protocol: /^https?$/ })
-			.transform((url) => url.replace(/\/+$/, ''))
-			.optional(),
+		PUBLIC_URL: z.preprocess(
+			blankIsUnset,
+			z
+				.url({ protocol: /^https?$/ })
+				.transform((url) => url.replace(/\/+$/, ''))
+				.optional(),
+		),
 		/**
 		 * Who sets the client's address the server sees, for rate limits and the activity log: `none` (the socket's, the
 		 * default), `true` (the last `X-Forwarded-For` hop, which the proxy in front of the server added: Dokploy's
@@ -88,7 +97,7 @@ export const envSchema = baseEnvSchema
 		/** How long an admin session lasts, in hours. */
 		ADMIN_SESSION_HOURS: z.coerce.number().int().min(1).max(168).default(12),
 		/** The identity provider's single sign-on URL (Google Workspace: `https://accounts.google.com/o/saml2/idp?idpid=…`). */
-		SAML_IDP_SSO_URL: z.url({ protocol: /^https$/ }).optional(),
+		SAML_IDP_SSO_URL: z.preprocess(blankIsUnset, z.url({ protocol: /^https$/ }).optional()),
 		/** The identity provider's entity ID, which its responses must be issued by (Google: `https://accounts.google.com/o/saml2?idpid=…`). */
 		SAML_IDP_ENTITY_ID: optionalText,
 		/** The identity provider's signing certificate: PEM, or its base64 body on one line. */
@@ -97,7 +106,7 @@ export const envSchema = baseEnvSchema
 		 * Development and tests only: signing in to admin signs in as this address without an identity provider, when
 		 * SAML isn't set up. Refused anywhere else: the server won't start with it set.
 		 */
-		ADMIN_DEV_EMAIL: z.email().optional(),
+		ADMIN_DEV_EMAIL: z.preprocess(blankIsUnset, z.email().optional()),
 	})
 	.superRefine((data, context) => {
 		if (data.ADMIN_DEV_EMAIL && !isLocal(data.NODE_ENV)) {

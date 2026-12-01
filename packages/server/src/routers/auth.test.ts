@@ -188,6 +188,23 @@ describe('without SAML set up', () => {
 		expect(envSchema.safeParse({ ...settings, NODE_ENV: 'development' }).success).toBe(true);
 	});
 
+	test('a setting passed blank (as Dokploy passes one it has no value for) is unset', () => {
+		const parsed = envSchema.parse({
+			NODE_ENV: 'production',
+			DATABASE_URL: 'postgres://x@y/z',
+			DATABASE_MIGRATE_URL: '',
+			PUBLIC_URL: '',
+			SAML_IDP_SSO_URL: '',
+			SAML_IDP_ENTITY_ID: '',
+			SAML_IDP_CERT: '  ',
+			ADMIN_DEV_EMAIL: '',
+			X_BEARER_TOKEN: '',
+		});
+		expect(parsed).toMatchObject({ PUBLIC_URL: 'https://raineworks.com', DATABASE_MIGRATE_URL: undefined });
+		expect(parsed.SAML_IDP_SSO_URL).toBeUndefined();
+		expect(parsed.ADMIN_DEV_EMAIL).toBeUndefined();
+	});
+
 	test('SAML is all three settings or none', () => {
 		const base = { DATABASE_URL: 'postgres://x@y/z', NODE_ENV: 'production' };
 		expect(envSchema.safeParse({ ...base, SAML_IDP_SSO_URL: 'https://idp.example/sso' }).success).toBe(false);

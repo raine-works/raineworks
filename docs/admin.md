@@ -86,16 +86,17 @@ Dokploy, create a PostgreSQL service for it; its user is the database's owner.
 | `ADMIN_EMAIL_DOMAIN` | Who may sign in: `raineworks.com` (the default) |
 | `ADMIN_SESSION_HOURS` | How long a session lasts: 12 (the default) |
 
-**The server's login.** The `raineworks_server` role exists once the first migration has run, so the first deploy
-uses the owner for both URLs. Then, as the owner (Dokploy's terminal for the database, `psql`), make a login of the
-server's own with a password from your password manager:
+**The server's login.** The server connects as a login of its own, never the owner. Make it once, as the owner
+(Dokploy's terminal for the database), before the first deploy. The migrations then grant its role what it needs:
 
 ```sql
+CREATE ROLE raineworks_server NOLOGIN;
 CREATE ROLE raineworks_server_login LOGIN PASSWORD '<a new password>' IN ROLE raineworks_server;
 ```
 
-Then point `DATABASE_URL` at it (`postgres://raineworks_server_login:<password>@<host>:5432/<database>`), keep
-`DATABASE_MIGRATE_URL` as the owner's, and redeploy. From then on the server can only do what its role is granted
-([database.md](database.md#roles)).
+Then set `DATABASE_URL` to `postgres://raineworks_server_login:<password>@<internal host>:5432/<database>` and
+`DATABASE_MIGRATE_URL` to the owner's (Dokploy's internal connection URL for the database), and deploy. Use passwords
+of letters and digits only (`openssl rand -hex 32`): they go inside a URL. A setting left blank (Dokploy passes one
+it has no value for as empty) counts as unset.
 
 **Backups.** The messages and the activity log are only in this database: turn on Dokploy's scheduled backups for it.
