@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { brotliCompressSync } from 'node:zlib';
+import '@raineworks/tools/prototypes';
 
 // A built zone of its own, served through `WEB_DIST`, read when `lib/env` is first imported (below).
 const webDist = mkdtempSync(join(tmpdir(), 'raineworks-web-'));
@@ -265,7 +266,7 @@ describe('the docs', () => {
 	const requested: string[] = [];
 	afterEach(() => {
 		globalThis.fetch = realFetch;
-		requested.length = 0;
+		requested.flush();
 		resetDocs();
 	});
 	const githubDocs = () => {

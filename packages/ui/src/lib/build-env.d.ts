@@ -1,3 +1,10 @@
+/**
+ * What a zone's build supplies that TypeScript can't see: the constants it stamps, the release notes it renders and
+ * the images it bundles.
+ *
+ * @module lib/build-env
+ */
+
 /** Stamped by every zone's build (`@raineworks/tools/build`): the version being built and its commit. */
 declare const __RAINEWORKS_VERSION__: string;
 declare const __RAINEWORKS_COMMIT__: string;
