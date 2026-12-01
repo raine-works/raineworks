@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { MIGRATION_FILES } from '@raineworks/database/migrations/index';
 import { MIGRATIONS, Migrator, parseMigration } from '@raineworks/database/migrator';
 import { testDatabase } from '@raineworks/database/test/database';
+import '@raineworks/tools/prototypes';
 
 describe('the migrations', () => {
 	test('are every file in the folder, listed once, in order', () => {
@@ -41,16 +42,15 @@ describe('the migrations', () => {
 
 	test('say what’s pending read only: everything, where nothing has run yet', async () => {
 		const empty = testDatabase().sql;
-		await empty
+		const { error } = await empty
 			.begin(async (tx) => {
 				await tx.unsafe('CREATE SCHEMA nothing_here; SET LOCAL search_path = nothing_here');
 				await tx.unsafe('ALTER TABLE core.migrations RENAME TO migrations_hidden');
 				expect(await new Migrator(tx as unknown as typeof empty).pending()).toEqual(MIGRATIONS.map(({ name }) => name));
 				throw new Error('rollback');
 			})
-			.catch((error: Error) => {
-				if (error.message !== 'rollback') throw error;
-			});
+			.tryCatch();
+		if (error && error.message !== 'rollback') throw error;
 		expect(await new Migrator(empty).pending()).toEqual([]);
 	});
 

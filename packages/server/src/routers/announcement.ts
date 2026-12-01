@@ -10,6 +10,7 @@ import { database } from '@raineworks/server/lib/db';
 import { internalError, jsonResponse } from '@raineworks/server/lib/openapi';
 import type { AppEnv } from '@raineworks/server/types';
 import { type Announcement, announcementSchema } from '@raineworks/tools/announcement';
+import '@raineworks/tools/prototypes';
 import { Hono } from 'hono';
 import { describeRoute } from 'hono-openapi';
 import { z } from 'zod';
@@ -57,7 +58,9 @@ export function readAnnouncement(): Promise<PublicAnnouncement | null> {
 		});
 	kept = { value, until: Date.now() + ANNOUNCEMENT_TTL_MS };
 	// A failure isn't kept: the next request asks again.
-	value.catch(() => forgetAnnouncement());
+	void value.tryCatch().then(({ error }) => {
+		if (error) forgetAnnouncement();
+	});
 	return value;
 }
 
