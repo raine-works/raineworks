@@ -147,12 +147,15 @@ export const fullDateTime = (iso: string): string =>
 /** The subject a reply goes with. */
 export const REPLY_SUBJECT = 'Re: your message on raineworks.com';
 
-/** The most of a message a reply quotes: enough to remember it, short enough for a link any browser opens. */
+/** The most of a message a reply quotes, in characters: enough to remember it, short enough for a link any browser opens. */
 const QUOTE_LIMIT = 1_500;
 
 /** A reply's text: room to write, then the message quoted, `>` before each line, cut at {@link QUOTE_LIMIT}. */
 export function replyBody(message: { name: string; message: string; createdAt: string }): string {
-	const text = message.message.length > QUOTE_LIMIT ? `${message.message.slice(0, QUOTE_LIMIT)}…` : message.message;
+	// By characters (code points), never UTF-16 units: half an emoji is a lone surrogate, which `encodeURIComponent`
+	// refuses, and the page builds these links as it renders.
+	const characters = Array.from(message.message);
+	const text = characters.length > QUOTE_LIMIT ? `${characters.slice(0, QUOTE_LIMIT).join('')}…` : message.message;
 	const quoted = text
 		.split(/\r?\n/)
 		.map((line) => `> ${line}`)

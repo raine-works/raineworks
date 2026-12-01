@@ -71,6 +71,15 @@ describe('replying to a message', () => {
 		expect(query.get('body')).toContain('> Second line & more');
 	});
 
+	test('cuts a long message between characters, never through one: half an emoji would break the links', () => {
+		for (const at of [1_499, 1_500, 1_498]) {
+			const text = `${'x'.repeat(at)}😀👩‍💻 and the rest`;
+			const links = () => replyLinks({ ...message, message: text });
+			expect(links).not.toThrow();
+			expect(decodeURIComponent(links().mailto)).not.toContain('\uFFFD');
+		}
+	});
+
 	test('quotes a long message only so far, so the link stays one a browser opens', () => {
 		const long = replyBody({ ...message, message: 'x'.repeat(5_000) });
 		expect(long.length).toBeLessThan(1_700);
