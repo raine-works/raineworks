@@ -17,7 +17,6 @@ import {
 	DialogBody,
 	DialogContent,
 	DialogDescription,
-	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 } from '@raineworks/ui/components/dialog';
@@ -46,7 +45,7 @@ import {
 	ChevronRightIcon,
 	ShieldIcon,
 } from 'lucide-react';
-import { type CSSProperties, useState } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import '@raineworks/tools/prototypes';
 
 const route = getRouteApi('/projects/$slug');
@@ -174,9 +173,17 @@ function AtAGlance({ project }: { project: ProjectEntry }) {
 	);
 }
 
+/** How long the strip stays still before the shot it rests on counts as the current one, in ms. */
+const SETTLE_MS = 120;
+
+/** Which slide `strip` rests on: its scroll over one slide's width. */
+const slideAt = (strip: HTMLElement) => Math.round(strip.scrollLeft / strip.clientWidth);
+
 /**
- * A screenshot full size in a large dialog (the whole screen, less a margin; all of it on a phone), with the ones
- * either side a button or an arrow key away.
+ * The screenshots full size in a large dialog (the whole screen, less a margin; all of it on a phone), as a strip
+ * that snaps a shot at a time: swiped on a phone or a trackpad, or stepped with the arrows over the image or the
+ * arrow keys (both go round from the last to the first), the strip and `index` following each other
+ * ({@link ScreenshotStrip}).
  */
 function ScreenshotViewer({
 	project,
@@ -192,6 +199,7 @@ function ScreenshotViewer({
 	const step = (by: number) => {
 		if (index !== null) onIndexChange((index + by + shots.length) % shots.length);
 	};
+	const several = shots.length > 1;
 	return (
 		<Dialog open={shot !== undefined} onOpenChange={(open) => !open && onIndexChange(null)}>
 			<DialogContent
@@ -205,35 +213,119 @@ function ScreenshotViewer({
 					<DialogTitle>{project.title}</DialogTitle>
 					<DialogDescription>{shot?.alt}</DialogDescription>
 				</DialogHeader>
-				<DialogBody className="bg-muted/30 p-2 sm:p-4" contentClassName="h-full grid-rows-[minmax(0,1fr)]">
-					{shot && (
-						<img
-							src={repoFileUrl(project, shot.path)}
-							alt={shot.alt}
-							decoding="async"
-							className="size-full object-contain"
-						/>
+				<DialogBody
+					className="relative overflow-hidden bg-muted/30 p-0 sm:p-0"
+					contentClassName="h-full grid-rows-[minmax(0,1fr)]"
+				>
+					<ScreenshotStrip project={project} index={index} onIndexChange={onIndexChange} />
+					{several && (
+						<>
+							<ViewerArrow side="left" onClick={() => step(-1)} />
+							<ViewerArrow side="right" onClick={() => step(1)} />
+							<p
+								aria-live="polite"
+								className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border bg-background/80 px-3 py-1 text-xs text-muted-foreground tabular-nums shadow-sm backdrop-blur-md"
+							>
+								{(index ?? 0) + 1} of {shots.length}
+							</p>
+						</>
 					)}
 				</DialogBody>
-				{shots.length > 1 && (
-					<DialogFooter>
-						<div className="flex w-full items-center justify-between gap-3">
-							<Button variant="outline" onClick={() => step(-1)}>
-								<ChevronLeftIcon />
-								Previous
-							</Button>
-							<span className="text-sm text-muted-foreground tabular-nums">
-								{(index ?? 0) + 1} of {shots.length}
-							</span>
-							<Button variant="outline" onClick={() => step(1)}>
-								Next
-								<ChevronRightIcon />
-							</Button>
-						</div>
-					</DialogFooter>
-				)}
 			</DialogContent>
 		</Dialog>
+	);
+}
+
+/**
+ * The viewer's strip of shots, mounted with the dialog's content. It's placed on the chosen shot once, at once, before
+ * it's seen; after that a step glides it to the new shot, and a swipe sets the index once it has settled. Closing
+ * (`index` back to `null`) or unmounting cancels a settle still waiting, so a swipe can't reopen the viewer.
+ */
+function ScreenshotStrip({
+	project,
+	index,
+	onIndexChange,
+}: {
+	project: ProjectEntry;
+	index: number | null;
+	onIndexChange: (index: number) => void;
+}) {
+	const shots = project.screenshots ?? [];
+	const strip = useRef<HTMLDivElement | null>(null);
+	const placed = useRef(false);
+	const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+	useLayoutEffect(() => {
+		const element = strip.current;
+		if (!element) return;
+		if (index === null) {
+			clearTimeout(settle.current);
+			return;
+		}
+		if (!placed.current) {
+			element.scrollLeft = index * element.clientWidth;
+			placed.current = true;
+		} else if (slideAt(element) !== index) {
+			// A step (an arrow, a key); a swipe that set the index is already there.
+			element.scrollTo({ left: index * element.clientWidth, behavior: 'smooth' });
+		}
+	}, [index]);
+
+	useEffect(() => () => clearTimeout(settle.current), []);
+
+	return (
+		<div
+			ref={strip}
+			aria-roledescription="carousel"
+			aria-label="Screenshots"
+			onScroll={(event) => {
+				const element = event.currentTarget;
+				clearTimeout(settle.current);
+				if (index === null) return;
+				settle.current = setTimeout(() => {
+					const resting = slideAt(element);
+					if (resting !== index && shots[resting]) onIndexChange(resting);
+				}, SETTLE_MS);
+			}}
+			className="flex h-full touch-pan-x snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overflow-y-hidden overscroll-x-contain [&::-webkit-scrollbar]:hidden"
+		>
+			{shots.map((item, position) => (
+				<div
+					key={item.path}
+					role="group"
+					aria-roledescription="slide"
+					aria-label={`${position + 1} of ${shots.length}`}
+					aria-hidden={position !== index}
+					className="flex h-full w-full shrink-0 snap-center snap-always items-center justify-center p-2 sm:p-4"
+				>
+					<img
+						src={repoFileUrl(project, item.path)}
+						alt={item.alt}
+						decoding="async"
+						draggable={false}
+						className="max-h-full max-w-full object-contain select-none"
+					/>
+				</div>
+			))}
+		</div>
+	);
+}
+
+/** A round arrow over one side of the viewer's image: the shot before, or the one after. */
+function ViewerArrow({ side, onClick }: { side: 'left' | 'right'; onClick: () => void }) {
+	const Icon = side === 'left' ? ChevronLeftIcon : ChevronRightIcon;
+	return (
+		<button
+			type="button"
+			onClick={onClick}
+			aria-label={side === 'left' ? 'Previous screenshot' : 'Next screenshot'}
+			className={cn(
+				'absolute top-1/2 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full border bg-background/80 text-foreground shadow-md backdrop-blur-md transition-[background-color,scale] outline-none hover:bg-background focus-visible:ring-2 focus-visible:ring-ring active:scale-95 motion-reduce:transition-none sm:size-11',
+				side === 'left' ? 'left-3 sm:left-5' : 'right-3 sm:right-5',
+			)}
+		>
+			<Icon className="size-5" />
+		</button>
 	);
 }
 

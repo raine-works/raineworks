@@ -62,9 +62,9 @@ export function SignInPanel({
 					<div className="w-full">{action}</div>
 
 					<div className="flex w-full flex-col items-center gap-3 border-t pt-5 text-xs text-muted-foreground">
-						<p className="inline-flex items-center gap-1.5">
-							<ShieldCheckIcon aria-hidden="true" className="size-3.5" />
-							The raineworks team’s accounts only, through single sign-on
+						<p className="text-balance">
+							<ShieldCheckIcon aria-hidden="true" className="mr-1.5 inline size-3.5 align-[-0.2em]" />
+							Team accounts only, through single sign-on
 						</p>
 						<a
 							href={zoneHref('marketing')}
