@@ -279,8 +279,9 @@ function ScreenshotButton({
  * Screenshots from the repository; each opens large in a dialog. The first leads, full width, when it's wide. The rest
  * share a row whose items grow by their shapes (`flex-grow` is each one's width over its height), so a phone's tall
  * shot and a desktop's wide ones stand the same height with nothing left empty, the row no wider than keeps them
- * within the screen's height (`components/screenshot-layout`). On a phone that row would shrink to thumbnails, so
- * there it's a strip at a readable height that scrolls sideways, each shot snapping into place.
+ * within the screen's height (`components/screenshot-layout`). Where they don't all fit at a readable height
+ * (`--row-h`, smaller on a phone) they wrap, a justified gallery: each line fills the width, its shots the same height,
+ * and none grows past twice that height (a shot left alone on the last line). Nothing scrolls sideways.
  */
 function Screenshots({ project }: { project: ProjectEntry }) {
 	const [open, setOpen] = useState<number | null>(null);
@@ -294,19 +295,19 @@ function Screenshots({ project }: { project: ProjectEntry }) {
 				<ul
 					aria-label="More screenshots"
 					style={{ '--row-max': rowMaxWidth } as CSSProperties}
-					className="-mx-4 flex touch-manipulation snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:mx-0 sm:max-w-(--row-max) sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0"
+					className="flex max-w-(--row-max) flex-wrap gap-3 [--row-h:8rem] sm:[--row-h:12rem] lg:[--row-h:16rem]"
 				>
 					{row.map((shot, index) => (
 						<li
 							key={shot.path}
 							style={{ '--ratio': shot.width / shot.height } as CSSProperties}
-							className="h-56 shrink-0 snap-start sm:h-auto sm:min-w-0 sm:shrink sm:grow-(--ratio) sm:basis-0"
+							className="max-w-[calc(var(--ratio)*var(--row-h)*2)] min-w-0 grow-(--ratio) basis-[calc(var(--ratio)*var(--row-h))]"
 						>
 							<ScreenshotButton
 								project={project}
 								shot={shot}
 								onOpen={() => setOpen(index + rowOffset)}
-								className="h-full sm:h-auto sm:w-full"
+								className="w-full"
 							/>
 						</li>
 					))}

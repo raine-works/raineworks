@@ -2,7 +2,8 @@
  * How a project page lays out its screenshots (`routes/project`), by their shapes: the first leads, full width, when
  * it's wide; the rest share a row whose items grow by their aspect ratios, so they all stand the same height with
  * nothing left empty. A row of tall shots alone would grow as tall as the row is wide (a phone's shot, by itself,
- * twice the screen's height), so the row's width is capped where its height reaches {@link ROW_MAX_HEIGHT_REM}.
+ * twice the screen's height), so the row's width is capped where its height reaches {@link ROW_MAX_HEIGHT_REM}. Where
+ * the page is too narrow for them all at a readable height, the row wraps into lines (`routes/project`).
  *
  * @module components/screenshot-layout
  */
