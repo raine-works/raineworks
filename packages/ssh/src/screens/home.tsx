@@ -1,6 +1,6 @@
 /**
  * Home: the logo, as the site's lockup (the mark, `ui/logo`, then the name in big ASCII letters) over falling rain;
- * who Raine is, what Raine is building now, and the featured projects (once they're in: `app` loads them). The title takes the largest font that fits
+ * who Raine is, what Raine is building now, and the popular projects, the most-starred (once they're in: `app` loads them). The title takes the largest font that fits
  * beside the mark (`titleFont`); too narrow for both, the mark gives way.
  *
  * @module screens/home
@@ -99,7 +99,7 @@ export function Home({
 			</box>
 			{featured.length > 0 && (
 				<box style={{ flexDirection: 'column', paddingLeft: 1, paddingRight: 1 }}>
-					<Card title="featured projects · 3 → projects">
+					<Card title="popular projects · 3 → projects">
 						{featured.map((project) => (
 							<box key={project.name} style={{ flexDirection: 'column', marginBottom: 1 }}>
 								<text>

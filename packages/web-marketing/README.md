@@ -5,7 +5,7 @@ mostly on a phone. How zones work: [docs/frontend.md](../../docs/frontend.md).
 
 | Page | Route | What |
 | --- | --- | --- |
-| Home | `/` | Who Raine is, what Raine is building (bndl, Lux Financial), the featured projects |
+| Home | `/` | Who Raine is, what Raine is building (bndl, Lux Financial), the popular projects (the six with the most stars) |
 | Work | `/work` | Experience and education as timelines |
 | Projects | `/projects` | Every project, each card opening its page (or its repository, without one) |
 | A project | `/projects/<slug>` | One project in detail: overview, highlights, getting started, what GitHub says about it now |

@@ -97,7 +97,7 @@ export function HomePage() {
 			<section className="flex flex-col gap-6">
 				<SectionHeading
 					eyebrow="Open source"
-					title="Selected projects"
+					title="Popular projects"
 					more={{ to: '/projects', label: 'All projects' }}
 				/>
 				<div className="grid items-stretch gap-4 md:grid-cols-2">
