@@ -9,6 +9,7 @@
  */
 
 import type { Project } from '@raineworks/api';
+import { featuredProjects } from '@raineworks/tools/projects';
 import { Badge } from '@raineworks/ui/components/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@raineworks/ui/components/card';
 import { Skeleton } from '@raineworks/ui/components/skeleton';
@@ -168,7 +169,7 @@ export function ProjectCards({ featured = false, placeholders }: { featured?: bo
 	const { data, isPending, isError } = useQuery(projectsQuery());
 	if (isPending) return Array.from({ length: placeholders }, (_, i) => <ProjectCardPlaceholder key={i} />);
 	if (isError) return <ProjectsUnavailable message="The projects couldn’t be loaded from GitHub just now." />;
-	const shown = featured ? data.filter((project) => project.featured).toSorted((a, b) => b.stars - a.stars) : data;
+	const shown = featured ? featuredProjects(data) : data;
 	if (shown.isEmpty()) return <ProjectsUnavailable message="There are no projects to show here yet." />;
 	return shown.map((project) => <ProjectCard key={project.name} project={project} />);
 }
