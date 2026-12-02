@@ -13,6 +13,7 @@ import { theme } from '@raineworks/ssh/theme';
 import { Logo } from '@raineworks/ssh/ui/logo';
 import { Card, Chips } from '@raineworks/ssh/ui/panel';
 import { Rain } from '@raineworks/ssh/ui/rain';
+import { featuredProjects } from '@raineworks/tools/projects';
 import { profile, work } from '@raineworks/web-marketing/content/profile';
 
 const TITLE = 'raineworks';
@@ -49,7 +50,8 @@ export function Home({
 	const title = titleFont(withMark ? width - MARK_COLS - MARK_GAP - 2 : width);
 	const heroHeight = withMark ? MARK_COLS / 2 + 2 : title.height + 2;
 	const titleLeft = withMark ? 2 + MARK_COLS + MARK_GAP : 2;
-	const featured = projects?.filter((project) => project.featured) ?? [];
+	// The most stars first, as the site shows them.
+	const featured = featuredProjects(projects ?? []);
 	return (
 		<box style={{ flexDirection: 'column', gap: 1 }}>
 			<box style={{ height: heroHeight, width }}>

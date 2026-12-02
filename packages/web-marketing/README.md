@@ -17,8 +17,8 @@ mostly on a phone. How zones work: [docs/frontend.md](../../docs/frontend.md).
 What the pages say lives in `src/content/profile.ts`. Copy still marked `TODO(raine)` is kept off the pages.
 
 The projects aren't kept here: they're the public repositories on github.com/raine-works with the topic `raineworks`
-(forks and archived ones aside), live from `GET /api/projects`. Tag a repository to list it, and add
-`raineworks-featured` to show it on Home too. Each card's text is the repository's description, and what it's built
+(forks and archived ones aside), live from `GET /api/projects`. Tag a repository to list it; the six with the most
+stars (a tie going by name) show on Home too. Each card's text is the repository's description, and what it's built
 with is its language, then its other topics: edit them on GitHub.
 
 A project gets a page of its own once it's in `src/content/projects.ts` (its repository, its page's slug, title and

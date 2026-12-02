@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, setSystemTime, test } from 'bun:test';
 
-import { projects, PROJECTS_TTL_MS, resetProjects, RETRY_MS, toProjects } from '@raineworks/server/lib/github';
+import {
+	FEATURED_COUNT,
+	projects,
+	PROJECTS_TTL_MS,
+	resetProjects,
+	RETRY_MS,
+	toProjects,
+} from '@raineworks/server/lib/github';
 
 /** A GitHub that answers with `respond`, counting the requests. */
 function github(respond: () => Response) {
@@ -58,9 +65,39 @@ describe('the projects', () => {
 		});
 	});
 
+	test('feature the six with the most stars, a tie going by name, whatever their topics say', () => {
+		const list = toProjects([
+			repo('sendspin', { stargazers_count: 5 }),
+			repo('ha-grok', { stargazers_count: 2 }),
+			repo('ha-everscent', { stargazers_count: 2 }),
+			repo('ha-warden', { stargazers_count: 1 }),
+			repo('.dotfiles', { stargazers_count: 1 }),
+			repo('devcontainer-features', { stargazers_count: 1 }),
+			repo('ha-music', { stargazers_count: 1 }),
+			repo('ha-slate', { stargazers_count: 0, topics: ['raineworks', 'raineworks-featured'] }),
+		]);
+		const featured = list.filter((project) => project.featured).map((project) => project.name);
+		expect(FEATURED_COUNT).toBe(6);
+		expect(featured).toEqual(['devcontainer-features', '.dotfiles', 'ha-everscent', 'ha-grok', 'ha-music', 'sendspin']);
+		expect(list.map((project) => project.name)).toEqual([
+			'devcontainer-features',
+			'.dotfiles',
+			'ha-everscent',
+			'ha-grok',
+			'ha-music',
+			'ha-slate',
+			'ha-warden',
+			'sendspin',
+		]);
+	});
+
+	test('are all featured when there are six or fewer', () => {
+		expect(toProjects([repo('alpha', { stargazers_count: 0 }), repo('beta')]).every((p) => p.featured)).toBe(true);
+	});
+
 	test('have an empty description, and no language, when GitHub has none', () => {
 		const [project] = toProjects([repo('bare', { description: null, language: null })]);
-		expect(project).toMatchObject({ description: '', stack: [], featured: false });
+		expect(project).toMatchObject({ description: '', stack: [] });
 	});
 
 	test('come from one request for every repository, kept ten minutes', async () => {

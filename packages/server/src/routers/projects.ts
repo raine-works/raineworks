@@ -29,7 +29,7 @@ export const projectsRouter = new Hono().get(
 		operationId: 'getProjects',
 		summary: 'Raine’s projects',
 		description:
-			'Each public repository under `raine-works` with the topic `raineworks` (forks and archived ones aside): its description, what it’s built with, its stars, and whether it’s featured (the topic `raineworks-featured`). GitHub is asked at most every ten minutes. When it doesn’t answer, the last list it gave; with none yet, a 503.',
+			'Each public repository under `raine-works` with the topic `raineworks` (forks and archived ones aside): its description, what it’s built with, its stars, and whether it’s featured (the six with the most stars, a tie going by name). GitHub is asked at most every ten minutes. When it doesn’t answer, the last list it gave; with none yet, a 503.',
 		responses: {
 			200: jsonResponse('The projects.', projectsSchema),
 			503: errorResponse('GitHub couldn’t be reached, and there’s no list from before.', 'projects_unavailable'),
