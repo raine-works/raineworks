@@ -17,7 +17,7 @@ import { Button } from '@raineworks/ui/components/button';
 import { api, ApiError, errorMessage, queryClient } from '@raineworks/ui/lib/api';
 import { cn } from '@raineworks/ui/lib/utils';
 import { SignInButton, SignInPanel } from '@raineworks/web-admin/components/sign-in-panel';
-import { call, overviewQuery, sessionQuery, signInHref } from '@raineworks/web-admin/lib/admin';
+import { afterSignOut, call, overviewQuery, sessionQuery, signInHref } from '@raineworks/web-admin/lib/admin';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useRouter, useRouterState } from '@tanstack/react-router';
 import { ExternalLinkIcon, LogOutIcon } from 'lucide-react';
@@ -65,15 +65,12 @@ function AdminNav() {
 	);
 }
 
-/** Who's signed in, and signing out. */
+/** Who's signed in, and signing out, which ends on the sign-in page. */
 function SignedIn({ email }: { email: string }) {
+	const router = useRouter();
 	const signOut = useMutation({
 		mutationFn: () => call(api.api.auth['sign-out'].$post()),
-		onSuccess: () => {
-			// Nothing of admin's is kept for whoever uses this browser next.
-			queryClient.removeQueries({ queryKey: ['admin'] });
-			void queryClient.invalidateQueries({ queryKey: ['admin', 'session'] });
-		},
+		onSuccess: () => afterSignOut(queryClient, router.navigate),
 		onError: (error) => toast.error(errorMessage(error)),
 	});
 	return (
