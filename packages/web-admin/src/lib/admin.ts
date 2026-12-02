@@ -6,7 +6,7 @@
  */
 
 import { api, unwrap } from '@raineworks/ui/lib/api';
-import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, type QueryClient, queryOptions } from '@tanstack/react-query';
 import '@raineworks/tools/prototypes';
 
 /** A response's body once `unwrap` has thrown for every refusal: what's left is the success's. */
@@ -17,6 +17,18 @@ export async function call<R extends { ok: boolean; status: number; json(): Prom
 	response: R | Promise<R>,
 ): Promise<Success<Awaited<ReturnType<R['json']>>>> {
 	return (await unwrap(response)) as Success<Awaited<ReturnType<R['json']>>>;
+}
+
+/**
+ * After signing out: forgets everything of admin's this browser holds (so nothing is shown to whoever uses it next),
+ * then goes to the sign-in page, replacing the page signed out from in the history so Back doesn't return to it.
+ */
+export function afterSignOut(
+	client: QueryClient,
+	navigate: (options: { to: '/sign-in'; replace: true }) => unknown,
+): void {
+	client.removeQueries({ queryKey: ['admin'] });
+	void navigate({ to: '/sign-in', replace: true });
 }
 
 /** A contact message's states, in the order admin's tabs list them. */

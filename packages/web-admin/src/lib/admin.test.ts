@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+	afterSignOut,
 	describeActivity,
 	REPLY_SUBJECT,
 	replyBody,
@@ -9,6 +10,7 @@ import {
 	signInHref,
 	timeAgo,
 } from '@raineworks/web-admin/lib/admin';
+import { QueryClient } from '@tanstack/react-query';
 
 describe('admin’s words', () => {
 	test('say each sign-in failure the server sends back, and something for one it doesn’t know', () => {
@@ -84,5 +86,20 @@ describe('replying to a message', () => {
 		const long = replyBody({ ...message, message: 'x'.repeat(5_000) });
 		expect(long.length).toBeLessThan(1_700);
 		expect(long).toEndWith('x…');
+	});
+});
+
+describe('signing out', () => {
+	test('forgets admin’s data and goes to the sign-in page, in place of the page signed out from', () => {
+		const client = new QueryClient();
+		client.setQueryData(['admin', 'session'], { email: 'dev@raineworks.com' });
+		client.setQueryData(['admin', 'messages', 'new'], []);
+		client.setQueryData(['announcement'], null);
+		const visits: unknown[] = [];
+		afterSignOut(client, (options) => visits.push(options));
+		expect(client.getQueryData(['admin', 'session'])).toBeUndefined();
+		expect(client.getQueryData(['admin', 'messages', 'new'])).toBeUndefined();
+		expect(client.getQueryData(['announcement'])).toBeNull();
+		expect(visits).toEqual([{ to: '/sign-in', replace: true }]);
 	});
 });
