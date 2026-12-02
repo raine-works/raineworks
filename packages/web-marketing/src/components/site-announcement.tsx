@@ -1,7 +1,6 @@
 /**
- * The site's announcement (`GET /api/announcement`, set in admin), floating over the bottom of every page until it's
- * dismissed. It loads in the browser, never prerendered, and floats rather than pushing the page down, so nothing
- * moves when it arrives. Dismissing remembers its id on this device (`lib/browser-storage`): a new announcement, or
+ * The site's announcement (`GET /api/announcement`, set in admin), a banner across the page under the header until
+ * it's dismissed. It loads in the browser, never prerendered, so it slides open when it arrives. Dismissing remembers its id on this device (`lib/browser-storage`): a new announcement, or
  * this one changed, shows again.
  *
  * @module components/site-announcement
@@ -53,5 +52,11 @@ export function SiteAnnouncement() {
 	const { data: announcement } = useQuery(announcementQuery());
 	const dismissed = useDismissed();
 	if (!announcement || announcement.id === dismissed) return null;
-	return <AnnouncementBar floating announcement={announcement} onDismiss={() => dismiss(announcement.id)} />;
+	return (
+		<AnnouncementBar
+			announcement={announcement}
+			onDismiss={() => dismiss(announcement.id)}
+			className="animate-in duration-300 fade-in slide-in-from-top-2 motion-reduce:animate-none"
+		/>
+	);
 }

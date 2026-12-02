@@ -200,14 +200,23 @@ function AnnouncementForm({ initial, isSet }: { initial: Draft; isSet: boolean }
 						The preview shows once there’s something to say.
 					</p>
 				) : (
-					<AnnouncementBar
-						announcement={{ ...toRequest(draft), text: draft.text.trim(), href: valid ? toRequest(draft).href : null }}
-						onDismiss={() => {}}
-					/>
+					<div className="overflow-hidden rounded-xl border bg-background">
+						{/* The bottom of the site's header, so the banner is seen hanging from it. */}
+						<div aria-hidden="true" className="h-3 border-b border-border/60" />
+						<AnnouncementBar
+							announcement={{
+								...toRequest(draft),
+								text: draft.text.trim(),
+								href: valid ? toRequest(draft).href : null,
+							}}
+							onDismiss={() => {}}
+							className="last:border-b-0"
+						/>
+					</div>
 				)}
 				<p className="text-xs text-pretty text-muted-foreground">
-					It floats over the bottom of every page of the site, within a minute of setting it. Each visitor can dismiss
-					it; a new one shows again.
+					It hangs under the header of every page of the site, the full width, within a minute of setting it. Each
+					visitor can dismiss it; a new one shows again.
 				</p>
 			</section>
 		</div>

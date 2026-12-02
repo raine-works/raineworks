@@ -2,6 +2,8 @@
  * The marketing zone's layout around every page: a sticky header (the logo, the pages, the theme and, on phones, the
  * menu), the page, and a footer (the logo, the version opening About, the social links and the coffee button).
  *
+ * The announcement, when there is one, hangs under the header, the full width of the page.
+ *
  * The accent gradient (`globals.css`) is in the logo's mark, the hairlines under the header and over the footer, and
  * under the page you're on.
  *
@@ -69,6 +71,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 				<div aria-hidden="true" className="absolute inset-x-0 bottom-0 border-b border-border/60" />
 				<div aria-hidden="true" className="absolute inset-x-0 -bottom-px gradient-hairline opacity-50" />
 			</header>
+			<SiteAnnouncement />
 
 			<main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 pb-16 md:px-8 md:pt-12 md:pb-20">{children}</main>
 
@@ -89,7 +92,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
 					</div>
 				</div>
 			</footer>
-			<SiteAnnouncement />
 		</div>
 	);
 }

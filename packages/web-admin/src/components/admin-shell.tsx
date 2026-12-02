@@ -14,13 +14,13 @@ import { AppMark } from '@raineworks/ui/blocks/brand';
 import { LoadingState } from '@raineworks/ui/blocks/query-state';
 import { ThemeToggle } from '@raineworks/ui/blocks/theme-toggle';
 import { Button } from '@raineworks/ui/components/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@raineworks/ui/components/card';
 import { api, ApiError, errorMessage, queryClient } from '@raineworks/ui/lib/api';
 import { cn } from '@raineworks/ui/lib/utils';
+import { SignInButton, SignInPanel } from '@raineworks/web-admin/components/sign-in-panel';
 import { call, overviewQuery, sessionQuery, signInHref } from '@raineworks/web-admin/lib/admin';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useRouter, useRouterState } from '@tanstack/react-router';
-import { ExternalLinkIcon, LogInIcon, LogOutIcon } from 'lucide-react';
+import { ExternalLinkIcon, LogOutIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 
@@ -93,26 +93,7 @@ function SignedIn({ email }: { email: string }) {
 function SignInPrompt() {
 	const router = useRouter();
 	const { pathname, search } = router.history.location;
-	return (
-		<div className="mx-auto flex max-w-md flex-col py-10">
-			<Card>
-				<CardHeader>
-					<CardTitle>
-						<h1 className="text-xl">Sign in to admin</h1>
-					</CardTitle>
-					<CardDescription>Messages, the announcement and the site’s status, for the raineworks team.</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<Button asChild className="w-full">
-						<a href={signInHref(`${pathname}${search}`)}>
-							<LogInIcon />
-							Sign in with Google Workspace
-						</a>
-					</Button>
-				</CardContent>
-			</Card>
-		</div>
-	);
+	return <SignInPanel action={<SignInButton href={signInHref(`${pathname}${search}`)} />} />;
 }
 
 /** The frame around every admin page; see the module. */

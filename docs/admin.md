@@ -13,7 +13,7 @@ Only an account at `@raineworks.com` signs in, through Google Workspace with SAM
 | --- | --- |
 | Dashboard (`/admin/`) | New messages, this week's, archived; the announcement; the latest activity |
 | Messages (`/admin/messages`) | The contact form's messages by state (new, read, archived), newest first. A message opens on its own page, which marks it read; from there: reply in Gmail (or the device's mail app, or copy the address), archive (or move back to the inbox), mark new, delete after confirming |
-| Announcement (`/admin/announcement`) | A notice on every page of the site: its text, tone (news, good news, heads-up) and an optional link (a page of the site, or `https:`), previewed as the site shows it. It floats over the bottom of each page within a minute, dismissible per visitor |
+| Announcement (`/admin/announcement`) | A notice on every page of the site: its text, tone (news, good news, heads-up) and an optional link (a page of the site, or `https:`), previewed as the site shows it. It shows as a banner under the header of each page within a minute, dismissible per visitor |
 | Activity (`/admin/activity`) | Everything done in admin: who, what, when, and the request's id. Append-only |
 | Status (`/admin/status`) | Each zone's build, the server, the database, what's set up (SAML, X), and clearing the caches of GitHub's projects and docs and X's articles |
 
