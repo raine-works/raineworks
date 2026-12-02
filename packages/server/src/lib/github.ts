@@ -1,8 +1,9 @@
 /**
  * Raine's projects, from GitHub, for `GET /api/projects`: every public repository under `raine-works` tagged with the
  * topic {@link PROJECT_TOPIC} (forks and archived ones aside), with its description, what it's built with (its
- * language, then its other topics), its stars, and whether it's featured on the home page ({@link FEATURED_TOPIC}).
- * Tagging a repository on GitHub is how it joins the site; no list is kept here.
+ * language, then its other topics), its stars, and whether it's featured on the home page: the
+ * {@link FEATURED_COUNT} with the most stars. Tagging a repository on GitHub is how it joins the site; no list is kept
+ * here.
  *
  * One request to GitHub's REST API answers for every repository, kept for {@link PROJECTS_TTL_MS}, so the anonymous
  * rate limit (60 an hour) is never near. When GitHub doesn't answer, the last list it gave is served; with none,
@@ -18,8 +19,10 @@ import { z } from 'zod';
 export const GITHUB_OWNER = 'raine-works';
 /** The topic that lists a repository on the site. */
 export const PROJECT_TOPIC = 'raineworks';
-/** The topic that also features it on the home page. */
-export const FEATURED_TOPIC = 'raineworks-featured';
+/** How many projects the home page features: those with the most stars, ties by name. */
+export const FEATURED_COUNT = 6;
+/** The topic that once featured a repository, before stars did: still kept off its stack where it's left. */
+export const FORMER_FEATURED_TOPIC = 'raineworks-featured';
 /** How long the list is kept before GitHub is asked again. */
 export const PROJECTS_TTL_MS = 10 * 60_000;
 /** How long, with no list at all, before a failed request is tried again. */
@@ -69,12 +72,18 @@ export interface Projects {
 
 const sortName = (name: string) => name.replace(/^\./, '');
 
-/** The tagged repositories as projects: forks and archived ones left out, the marker topics off the stack. */
+/** By name, a leading dot aside. */
+const byName = (a: { name: string }, b: { name: string }) => sortName(a.name).localeCompare(sortName(b.name));
+
+/**
+ * The tagged repositories as projects, by name: forks and archived ones left out, the marker topics off the stack, and
+ * the {@link FEATURED_COUNT} with the most stars featured (a tie goes by name).
+ */
 export function toProjects(repos: z.infer<typeof reposSchema>): Project[] {
-	return repos
+	const list = repos
 		.filter((repo) => repo.topics.includes(PROJECT_TOPIC) && !repo.fork && !repo.archived)
 		.map((repo) => {
-			const topics = repo.topics.filter((topic) => topic !== PROJECT_TOPIC && topic !== FEATURED_TOPIC);
+			const topics = repo.topics.filter((topic) => topic !== PROJECT_TOPIC && topic !== FORMER_FEATURED_TOPIC);
 			const language = repo.language ? [repo.language] : [];
 			return {
 				name: repo.name,
@@ -82,10 +91,17 @@ export function toProjects(repos: z.infer<typeof reposSchema>): Project[] {
 				href: repo.html_url,
 				stack: [...language, ...topics.filter((topic) => topic !== repo.language?.toLowerCase())],
 				stars: repo.stargazers_count,
-				featured: repo.topics.includes(FEATURED_TOPIC),
+				featured: false,
 			};
 		})
-		.sort((a, b) => sortName(a.name).localeCompare(sortName(b.name)));
+		.sort(byName);
+	const featured = new Set(
+		list
+			.toSorted((a, b) => b.stars - a.stars || byName(a, b))
+			.slice(0, FEATURED_COUNT)
+			.map((project) => project.name),
+	);
+	return list.map((project) => ({ ...project, featured: featured.has(project.name) }));
 }
 
 let cached: { value: Projects | null; until: number } | null = null;

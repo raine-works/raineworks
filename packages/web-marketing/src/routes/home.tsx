@@ -1,6 +1,6 @@
 /**
  * The `/` page: who Raine is (the hero), what Raine is building now (bndl, Lux Financial), and the featured
- * projects (the repositories tagged `raineworks-featured` on GitHub).
+ * projects (the six with the most stars on GitHub, `GET /api/projects`).
  *
  * @module routes/home
  */
@@ -101,7 +101,7 @@ export function HomePage() {
 					more={{ to: '/projects', label: 'All projects' }}
 				/>
 				<div className="grid items-stretch gap-4 md:grid-cols-2">
-					<ProjectCards featured placeholders={4} />
+					<ProjectCards featured placeholders={6} />
 				</div>
 			</section>
 		</div>

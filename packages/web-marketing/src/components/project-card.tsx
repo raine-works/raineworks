@@ -160,12 +160,15 @@ function ProjectsUnavailable({ message }: { message: string }) {
 	);
 }
 
-/** Every project as a card, or only the featured ones; `placeholders` cards' worth of shapes while they load. */
+/**
+ * Every project as a card, by name, or only the featured ones, the most stars first (a tie keeps the name order);
+ * `placeholders` cards' worth of shapes while they load.
+ */
 export function ProjectCards({ featured = false, placeholders }: { featured?: boolean; placeholders: number }) {
 	const { data, isPending, isError } = useQuery(projectsQuery());
 	if (isPending) return Array.from({ length: placeholders }, (_, i) => <ProjectCardPlaceholder key={i} />);
 	if (isError) return <ProjectsUnavailable message="The projects couldn’t be loaded from GitHub just now." />;
-	const shown = featured ? data.filter((project) => project.featured) : data;
+	const shown = featured ? data.filter((project) => project.featured).toSorted((a, b) => b.stars - a.stars) : data;
 	if (shown.isEmpty()) return <ProjectsUnavailable message="There are no projects to show here yet." />;
 	return shown.map((project) => <ProjectCard key={project.name} project={project} />);
 }
