@@ -45,7 +45,7 @@ import {
 	ChevronRightIcon,
 	ShieldIcon,
 } from 'lucide-react';
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import '@raineworks/tools/prototypes';
 
 const route = getRouteApi('/projects/$slug');
@@ -182,8 +182,8 @@ const slideAt = (strip: HTMLElement) => Math.round(strip.scrollLeft / strip.clie
 /**
  * The screenshots full size in a large dialog (the whole screen, less a margin; all of it on a phone), as a strip
  * that snaps a shot at a time: swiped on a phone or a trackpad, or stepped with the arrows over the image or the
- * arrow keys (both go round from the last to the first). The strip and `index` follow each other: a step scrolls the
- * strip, and a swipe, once it settles, sets the index.
+ * arrow keys (both go round from the last to the first), the strip and `index` following each other
+ * ({@link ScreenshotStrip}).
  */
 function ScreenshotViewer({
 	project,
@@ -196,16 +196,6 @@ function ScreenshotViewer({
 }) {
 	const shots = project.screenshots ?? [];
 	const shot = index === null ? undefined : shots[index];
-	const strip = useRef<HTMLDivElement | null>(null);
-	const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-	// A step (an arrow, a key) glides the strip to the shot; a swipe that set it is already there.
-	useEffect(() => {
-		const element = strip.current;
-		if (!element || index === null || slideAt(element) === index) return;
-		element.scrollTo({ left: index * element.clientWidth, behavior: 'smooth' });
-	}, [index]);
-
 	const step = (by: number) => {
 		if (index !== null) onIndexChange((index + by + shots.length) % shots.length);
 	};
@@ -227,43 +217,7 @@ function ScreenshotViewer({
 					className="relative overflow-hidden bg-muted/30 p-0 sm:p-0"
 					contentClassName="h-full grid-rows-[minmax(0,1fr)]"
 				>
-					<div
-						// Opens on the shot that was chosen, at once, before it's seen.
-						ref={(element) => {
-							strip.current = element;
-							if (element && index !== null) element.scrollLeft = index * element.clientWidth;
-						}}
-						aria-roledescription="carousel"
-						aria-label="Screenshots"
-						onScroll={(event) => {
-							const element = event.currentTarget;
-							clearTimeout(settle.current);
-							settle.current = setTimeout(() => {
-								const resting = slideAt(element);
-								if (resting !== index && shots[resting]) onIndexChange(resting);
-							}, SETTLE_MS);
-						}}
-						className="flex h-full touch-pan-x snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overflow-y-hidden overscroll-x-contain [&::-webkit-scrollbar]:hidden"
-					>
-						{shots.map((item, position) => (
-							<div
-								key={item.path}
-								role="group"
-								aria-roledescription="slide"
-								aria-label={`${position + 1} of ${shots.length}`}
-								aria-hidden={position !== index}
-								className="flex h-full w-full shrink-0 snap-center snap-always items-center justify-center p-2 sm:p-4"
-							>
-								<img
-									src={repoFileUrl(project, item.path)}
-									alt={item.alt}
-									decoding="async"
-									draggable={false}
-									className="max-h-full max-w-full object-contain select-none"
-								/>
-							</div>
-						))}
-					</div>
+					<ScreenshotStrip project={project} index={index} onIndexChange={onIndexChange} />
 					{several && (
 						<>
 							<ViewerArrow side="left" onClick={() => step(-1)} />
@@ -279,6 +233,81 @@ function ScreenshotViewer({
 				</DialogBody>
 			</DialogContent>
 		</Dialog>
+	);
+}
+
+/**
+ * The viewer's strip of shots, mounted with the dialog's content. It's placed on the chosen shot once, at once, before
+ * it's seen; after that a step glides it to the new shot, and a swipe sets the index once it has settled. Closing
+ * (`index` back to `null`) or unmounting cancels a settle still waiting, so a swipe can't reopen the viewer.
+ */
+function ScreenshotStrip({
+	project,
+	index,
+	onIndexChange,
+}: {
+	project: ProjectEntry;
+	index: number | null;
+	onIndexChange: (index: number) => void;
+}) {
+	const shots = project.screenshots ?? [];
+	const strip = useRef<HTMLDivElement | null>(null);
+	const placed = useRef(false);
+	const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+	useLayoutEffect(() => {
+		const element = strip.current;
+		if (!element) return;
+		if (index === null) {
+			clearTimeout(settle.current);
+			return;
+		}
+		if (!placed.current) {
+			element.scrollLeft = index * element.clientWidth;
+			placed.current = true;
+		} else if (slideAt(element) !== index) {
+			// A step (an arrow, a key); a swipe that set the index is already there.
+			element.scrollTo({ left: index * element.clientWidth, behavior: 'smooth' });
+		}
+	}, [index]);
+
+	useEffect(() => () => clearTimeout(settle.current), []);
+
+	return (
+		<div
+			ref={strip}
+			aria-roledescription="carousel"
+			aria-label="Screenshots"
+			onScroll={(event) => {
+				const element = event.currentTarget;
+				clearTimeout(settle.current);
+				if (index === null) return;
+				settle.current = setTimeout(() => {
+					const resting = slideAt(element);
+					if (resting !== index && shots[resting]) onIndexChange(resting);
+				}, SETTLE_MS);
+			}}
+			className="flex h-full touch-pan-x snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overflow-y-hidden overscroll-x-contain [&::-webkit-scrollbar]:hidden"
+		>
+			{shots.map((item, position) => (
+				<div
+					key={item.path}
+					role="group"
+					aria-roledescription="slide"
+					aria-label={`${position + 1} of ${shots.length}`}
+					aria-hidden={position !== index}
+					className="flex h-full w-full shrink-0 snap-center snap-always items-center justify-center p-2 sm:p-4"
+				>
+					<img
+						src={repoFileUrl(project, item.path)}
+						alt={item.alt}
+						decoding="async"
+						draggable={false}
+						className="max-h-full max-w-full object-contain select-none"
+					/>
+				</div>
+			))}
+		</div>
 	);
 }
 
