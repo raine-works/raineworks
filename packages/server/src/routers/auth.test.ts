@@ -4,7 +4,7 @@ import { emptyTables, testDatabase } from '@raineworks/database/test/database';
 import { envSchema } from '@raineworks/server/lib/env';
 import { SIGN_IN_LIMIT } from '@raineworks/server/lib/rate-limit';
 import { isUnsolicited, useSamlSettings } from '@raineworks/server/lib/saml';
-import { isAdminEmail, sessionCookieName } from '@raineworks/server/lib/session';
+import { hashToken, isAdminEmail, sessionCookieName } from '@raineworks/server/lib/session';
 import { signInReturn } from '@raineworks/server/routers/auth';
 import { ORIGIN, sessionFor, testApp } from '@raineworks/server/test/admin';
 import { makeKeyPair, requestIdOf, TEST_IDP, testIdentityProvider } from '@raineworks/server/test/saml-idp';
@@ -82,8 +82,8 @@ describe('signing in with SAML', () => {
 		const back = await postResponse(idp.response({ email: 'raine@raineworks.com', inResponseTo: id }));
 		const token = cookieOf(back).split('=')[1] ?? '';
 		expect(token).toHaveLength(43);
-		const [found] = await testDatabase().sql`SELECT count(*)::int AS n FROM admin_sessions WHERE token_hash = ${token}`;
-		expect(found.n).toBe(0);
+		expect(await testDatabase().sessions.findActive(token)).toBeNull();
+		expect(await testDatabase().sessions.findActive(hashToken(token))).toMatchObject({ email: 'raine@raineworks.com' });
 	});
 
 	test('refuses an address outside the domain, however well signed', async () => {
