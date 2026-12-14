@@ -14,6 +14,7 @@ import { Logo } from '@raineworks/ssh/ui/logo';
 import { Card, Chips } from '@raineworks/ssh/ui/panel';
 import { Rain } from '@raineworks/ssh/ui/rain';
 import { featuredProjects } from '@raineworks/tools/projects';
+import '@raineworks/tools/prototypes';
 import { profile, work } from '@raineworks/web-marketing/content/profile';
 
 const TITLE = 'raineworks';
@@ -97,7 +98,7 @@ export function Home({
 					</Card>
 				))}
 			</box>
-			{featured.length > 0 && (
+			{!featured.isEmpty() && (
 				<box style={{ flexDirection: 'column', paddingLeft: 1, paddingRight: 1 }}>
 					<Card title="popular projects · 3 → projects">
 						{featured.map((project) => (
