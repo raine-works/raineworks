@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { baseEnvSchema, loadEnvFiles, parseEnv, portSchema } from '@raineworks/tools/env';
+import { baseEnvSchema, loadEnvFiles, parseEnv, portSchema, withoutBlanks } from '@raineworks/tools/env';
 import { z } from 'zod';
 
 describe('loadEnvFiles', () => {
@@ -56,6 +56,15 @@ describe('a blank setting', () => {
 			MODE: 'a',
 		});
 		expect(parseEnv(schema, { PORT: '8080' }).PORT).toBe(8080);
+	});
+});
+
+describe('withoutBlanks', () => {
+	test('drops unset, empty and whitespace-only settings, and keeps the rest as they are', () => {
+		expect(withoutBlanks({ UNSET: undefined, EMPTY: '', SPACES: ' \t\n', PADDED: ' a ', SET: 'b' })).toEqual({
+			PADDED: ' a ',
+			SET: 'b',
+		});
 	});
 });
 

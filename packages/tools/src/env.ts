@@ -8,6 +8,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
+import '@raineworks/tools/prototypes';
 import { z } from 'zod';
 
 /** pino's levels, for `LOG_LEVEL`. */
@@ -57,7 +58,7 @@ export type BaseEnv = z.infer<typeof baseEnvSchema>;
 export function withoutBlanks(rawEnv: Record<string, string | undefined>): Record<string, string> {
 	const kept: Record<string, string> = {};
 	for (const [name, value] of Object.entries(rawEnv)) {
-		if (value !== undefined && value.trim() !== '') kept[name] = value;
+		if (value !== undefined && !value.trim().isEmpty()) kept[name] = value;
 	}
 	return kept;
 }
