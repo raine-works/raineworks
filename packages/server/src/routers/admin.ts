@@ -4,12 +4,12 @@
  * (`lib/activity`). Responses are shaped field by field, never a row as it came: a column added later isn't sent until
  * a serializer here names it.
  *
- * - `GET /overview`: the dashboard's numbers, the announcement and the latest activity.
+ * - `GET /overview`: the dashboard's numbers, the announcement on now or next, and the latest activity.
  * - `GET /messages`, `GET|PATCH|DELETE /messages/:id`: the contact form's messages; read, archived, deleted.
  * - `GET /activity`: what admin did, newest first.
  * - `GET /status`: what's running: its version, the database, what's set up.
  * - `POST /caches/:cache/clear`: forget what's cached from GitHub or X, so the next request asks again.
- * - `GET|PUT|DELETE /announcement`: the notice on every page of the site.
+ * - `/announcements`: the notices on every page of the site, and when each shows (`routers/admin-announcements`).
  *
  * @module routers/admin
  */
@@ -27,14 +27,8 @@ import { zoneBuild } from '@raineworks/server/lib/spa';
 import { validate } from '@raineworks/server/lib/validate';
 import { articlesEnabled, resetArticles } from '@raineworks/server/lib/x';
 import { forbidden, requireAdmin, unauthorized } from '@raineworks/server/middleware/admin';
-import {
-	ANNOUNCEMENT_KEY,
-	announcementResponseSchema,
-	forgetAnnouncement,
-	readAnnouncement,
-} from '@raineworks/server/routers/announcement';
+import { adminAnnouncementsRouter, listAnnouncements } from '@raineworks/server/routers/admin-announcements';
 import type { AdminEnv } from '@raineworks/server/types';
-import { announcementSchema } from '@raineworks/tools/announcement';
 import { ZONE_IDS } from '@raineworks/tools/zones';
 import { Hono } from 'hono';
 import { describeRoute } from 'hono-openapi';
@@ -143,13 +137,20 @@ export const adminRouter = new Hono<AdminEnv>()
 			operationId: 'getAdminOverview',
 			summary: 'The dashboard',
 			description:
-				'How many messages there are in each state and came in this week, the announcement, and the latest activity.',
+				'How many messages there are in each state and came in this week, the announcement the site shows, the next one to show, and the latest activity.',
 			responses: {
 				200: jsonResponse(
 					'The dashboard.',
 					z.object({
 						messages: countsSchema.extend({ thisWeek: z.number().int() }),
-						announcement: announcementResponseSchema.shape.announcement,
+						announcement: z
+							.object({ text: z.string(), endsAt: z.iso.datetime().nullable() })
+							.nullable()
+							.meta({ description: 'The one the site shows now.' }),
+						nextAnnouncement: z
+							.object({ text: z.string(), startsAt: z.iso.datetime() })
+							.nullable()
+							.meta({ description: 'The next one to come on.' }),
 						activity: z.array(activitySchema),
 					}),
 				),
@@ -159,13 +160,25 @@ export const adminRouter = new Hono<AdminEnv>()
 		}),
 		async (c) => {
 			const db = database();
-			const [counts, thisWeek, announcement, activity] = await Promise.all([
+			const [counts, thisWeek, announcements, activity] = await Promise.all([
 				db.messages.counts(),
 				db.messages.countSince(new Date(Date.now() - 7 * 24 * 3_600_000)),
-				readAnnouncement(),
+				listAnnouncements(),
 				db.activity.list({ limit: 5 }),
 			]);
-			return c.json({ messages: { ...counts, thisWeek }, announcement, activity: activity.map(toActivity) }, 200);
+			const showing = announcements.find(({ state }) => state === 'showing');
+			const next = announcements
+				.flatMap(({ text, next }) => (next?.startsAt ? [{ text, startsAt: next.startsAt }] : []))
+				.sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
+			return c.json(
+				{
+					messages: { ...counts, thisWeek },
+					announcement: showing ? { text: showing.text, endsAt: showing.current?.endsAt ?? null } : null,
+					nextAnnouncement: next ?? null,
+					activity: activity.map(toActivity),
+				},
+				200,
+			);
 		},
 	)
 	.get(
@@ -396,89 +409,4 @@ export const adminRouter = new Hono<AdminEnv>()
 			return c.json({ cleared: cache }, 200);
 		},
 	)
-	.get(
-		'/announcement',
-		describeRoute({
-			operationId: 'getAdminAnnouncement',
-			summary: 'The announcement',
-			description: 'The notice on every page of the site, with who set it when; `null` when there’s none.',
-			responses: {
-				200: jsonResponse(
-					'The announcement.',
-					z.object({
-						announcement: announcementSchema.extend({ updatedAt: z.iso.datetime(), updatedBy: z.string() }).nullable(),
-					}),
-				),
-				401: unauthorized,
-				500: internalError,
-			},
-		}),
-		async (c) => {
-			const setting = await database().settings.get(ANNOUNCEMENT_KEY);
-			const parsed = setting ? announcementSchema.safeParse(setting.value) : null;
-			const announcement =
-				setting && parsed?.success
-					? { ...parsed.data, updatedAt: setting.updatedAt.toISOString(), updatedBy: setting.updatedBy }
-					: null;
-			return c.json({ announcement }, 200);
-		},
-	)
-	.put(
-		'/announcement',
-		describeRoute({
-			operationId: 'setAnnouncement',
-			summary: 'Set the announcement',
-			description: 'Shows a notice on every page of the site (within a minute), replacing any there was.',
-			responses: {
-				200: jsonResponse('Set.', z.object({ announcement: announcementSchema })),
-				400: invalidRequest,
-				401: unauthorized,
-				403: forbidden,
-				500: internalError,
-			},
-		}),
-		validate('json', announcementSchema),
-		async (c) => {
-			const announcement = c.req.valid('json');
-			await database().transaction(async (tx) => {
-				await tx.settings.set(ANNOUNCEMENT_KEY, announcement, c.var.admin.email);
-				await recordActivity(tx, c, {
-					action: 'announcement.set',
-					targetType: 'setting',
-					targetId: ANNOUNCEMENT_KEY,
-					metadata: { text: announcement.text, tone: announcement.tone, href: announcement.href },
-				});
-			});
-			forgetAnnouncement();
-			return c.json({ announcement }, 200);
-		},
-	)
-	.delete(
-		'/announcement',
-		describeRoute({
-			operationId: 'clearAnnouncement',
-			summary: 'Clear the announcement',
-			description: 'Takes the notice off every page of the site (within a minute).',
-			responses: {
-				200: jsonResponse('Cleared, or there was none.', z.object({ cleared: z.boolean() })),
-				401: unauthorized,
-				403: forbidden,
-				500: internalError,
-			},
-		}),
-		async (c) => {
-			const cleared = await database().transaction(async (tx) => {
-				const removed = await tx.settings.remove(ANNOUNCEMENT_KEY);
-				if (removed) {
-					await recordActivity(tx, c, {
-						action: 'announcement.clear',
-						targetType: 'setting',
-						targetId: ANNOUNCEMENT_KEY,
-					});
-				}
-				return removed;
-			});
-			forgetAnnouncement();
-			return c.json({ cleared }, 200);
-		},
-	);
+	.route('/announcements', adminAnnouncementsRouter);

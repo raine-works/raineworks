@@ -12,7 +12,8 @@ does with it is in [admin.md](admin.md).
 | --- | --- | --- |
 | `contact_messages` | What people sent through the contact form (the site's and the SSH app's), with the address and browser it came from | Until admin deletes it |
 | `admin_sessions` | Who's signed in to admin: the session token's SHA-256 (never the token), who, until when | Swept once expired |
-| `site_settings` | What admin sets for the site, by key (`announcement`), as JSON its reader validates | Until changed |
+| `announcements` | The notices for the site's pages: what each says, when it shows (wall-clock times and their time zone), who changed it last | Until admin deletes it |
+| `site_settings` | What admin sets for the site, by key, as JSON its reader validates. None now: its one key, `announcement`, moved to `announcements` | Until changed |
 | `core.activity` | What admin did: who, what, to what, in which request. **Append-only**: never changed, deleted or swept | For good |
 | `core.cache` | Expiring key/value rows: rate limits, SAML's request and assertion ids | Swept once expired |
 | `core.migrations` | Which migrations are applied (the migrator's own) | — |
@@ -33,7 +34,7 @@ await database().transaction(async (tx) => {                                // a
 await database().cache.bumpCounter(`rate:contact:${ip}`, 10 * 60_000);      // a rate limit's count, atomically
 ```
 
-`Database` (`src/client.ts`) binds every namespace (`activity`, `cache`, `messages`, `sessions`, `settings`) to one
+`Database` (`src/client.ts`) binds every namespace (`activity`, `announcements`, `cache`, `messages`, `sessions`, `settings`) to one
 handle; inside `transaction`, `tx` has the same namespaces bound to the transaction. Every connection runs in UTC.
 
 ```
@@ -97,6 +98,7 @@ The server connects as a login of its own, granted the `raineworks_server` role 
 | --- | --- |
 | `contact_messages` | read, add, delete; change only `status` |
 | `admin_sessions` | read, add, delete; change only `last_seen_at` |
+| `announcements` | read, add, delete; change anything but its id and `created_at` |
 | `site_settings` | read, add, change, delete |
 | `core.activity` | read and add, never change |
 | `core.cache` | everything |

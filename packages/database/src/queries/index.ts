@@ -5,6 +5,7 @@
  */
 
 export { createActivityQueries } from '@raineworks/database/queries/activity';
+export { createAnnouncementQueries } from '@raineworks/database/queries/announcements';
 export { createCacheQueries } from '@raineworks/database/queries/cache';
 export { type BunSql, first, MAX_PAGE, pageSize } from '@raineworks/database/queries/common';
 export { createMessageQueries } from '@raineworks/database/queries/messages';

@@ -38,7 +38,7 @@ built on shadcn/ui and ui-sdk.
 | [`@raineworks/api`](packages/api) | The typed `hc` client over the server's routes |
 | [`@raineworks/ui`](packages/ui) | The design system: tokens, shadcn components, blocks, the zone root and prerendering, About (What's new and Legal) |
 | [`@raineworks/web-marketing`](packages/web-marketing) | The site itself, the `marketing` zone at `/`; its `content/profile` is what every page says |
-| [`@raineworks/web-admin`](packages/web-admin) | The back office, the `admin` zone at `/admin`: messages, the announcement, activity, status ([docs/admin.md](docs/admin.md)) |
+| [`@raineworks/web-admin`](packages/web-admin) | The back office, the `admin` zone at `/admin`: messages, announcements, activity, status ([docs/admin.md](docs/admin.md)) |
 | [`@raineworks/database`](packages/database) | PostgreSQL through `bun:sql`: query namespaces, migrations ([docs/database.md](docs/database.md)) |
 | [`@raineworks/ssh`](packages/ssh) | `ssh raineworks.com`: the site as an OpenTUI terminal UI over an `ssh2` server, its own image |
 | [`@raineworks/tools`](packages/tools) | The shared toolbox: zones, the frontend build, env, HTTP, versions, releases, licence notices |

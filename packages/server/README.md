@@ -19,8 +19,10 @@ standalone binary with every zone embedded, run from a distroless image. How it 
 | `src/lib/rss.ts` | The articles as RSS 2.0, for `GET /feed.xml` (only with `X_BEARER_TOKEN`) |
 | `src/routers/contact.ts` | `POST /api/contact`: the contact form (validated, stored for admin, rate limited by address) |
 | `src/routers/auth.ts` | `/api/auth`: signing in to admin with SAML (sign-in, ACS, metadata), the session, signing out ([docs/admin.md](../../docs/admin.md)) |
-| `src/routers/admin.ts` | `/api/admin`: messages, activity, status, caches, the announcement; every change recorded in the activity log |
-| `src/routers/announcement.ts` | `GET /api/announcement`: the notice for every page of the site (kept 30 seconds) |
+| `src/routers/admin.ts` | `/api/admin`: messages, activity, status, caches; every change recorded in the activity log |
+| `src/routers/admin-announcements.ts` | `/api/admin/announcements`, part of `admin.ts`'s router: the announcements and when each shows |
+| `src/routers/announcement.ts` | `GET /api/announcement`: the notice on every page of the site now (kept 30 seconds at most) |
+| `src/lib/announcements.ts` | Which announcement is on now: of those due, the one that came on last |
 | `src/middleware/admin.ts` | `requireAdmin`: a signed-in admin (401), the site's own origin for a change (403), `no-store` |
 | `src/lib/saml.ts` | The SAML service provider (`@node-saml/node-saml`): signed, in reply to this site's request, never replayed |
 | `src/lib/session.ts` | Admin's sessions: a token in a `__Host-` HttpOnly cookie, only its hash stored; `isAdminEmail` |

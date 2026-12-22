@@ -57,7 +57,7 @@ describe('the migrations', () => {
 	test('apply only after the latest applied: one numbered before it is refused, by name', async () => {
 		const late = parseMigration('0002_aaa_late', '-- up\nSELECT 1;\n-- down\nSELECT 1;');
 		const migrator = new Migrator(testDatabase().sql, [...MIGRATIONS, late]);
-		await expect(migrator.up()).rejects.toThrow('0002_aaa_late would apply after 0004_migrations_read');
+		await expect(migrator.up()).rejects.toThrow(`0002_aaa_late would apply after ${MIGRATIONS.at(-1)?.name}`);
 	});
 
 	test('a migration that fails changes nothing', async () => {

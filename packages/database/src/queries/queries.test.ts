@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, setSystemTime, test } from 'bun:test';
 
+import type { AnnouncementInput } from '@raineworks/database';
 import { emptyTables, testDatabase } from '@raineworks/database/test/database';
 
 const db = testDatabase();
@@ -154,6 +155,63 @@ describe('the admin sessions', () => {
 				expiresAt: new Date(),
 			}),
 		).rejects.toThrow();
+	});
+});
+
+describe('announcements', () => {
+	const once = {
+		text: 'Hi',
+		tone: 'info',
+		href: null,
+		linkText: null,
+		startsAt: null,
+		endsAt: null,
+		repeat: null,
+		repeatDays: [],
+		repeatUntil: null,
+		timeZone: 'UTC',
+	} satisfies AnnouncementInput;
+	const weekly = {
+		...once,
+		tone: 'warning',
+		href: '/projects',
+		linkText: 'See',
+		startsAt: '2027-03-14T02:30',
+		endsAt: '2027-03-14T17:00',
+		repeat: 'weekly',
+		repeatDays: [1, 7],
+		repeatUntil: '2027-06-30',
+		timeZone: 'America/Denver',
+	} satisfies AnnouncementInput;
+
+	test('keep what they say and their wall-clock times as written, newest first', async () => {
+		const first = await db.announcements.create(once, 'raine@raineworks.com');
+		expect(first).toMatchObject({ ...once, updatedBy: 'raine@raineworks.com' });
+		const second = await db.announcements.create(weekly, 'raine@raineworks.com');
+		expect(second).toMatchObject(weekly);
+		expect((await db.announcements.list()).map(({ id }) => id)).toEqual([second.id, first.id]);
+
+		expect(await db.announcements.update(first.id, weekly, 'ada@raineworks.com')).toMatchObject({
+			...weekly,
+			id: first.id,
+			createdAt: first.createdAt,
+			updatedBy: 'ada@raineworks.com',
+		});
+		expect(await db.announcements.remove(first.id)).toMatchObject({ id: first.id });
+		expect(await db.announcements.remove(first.id)).toBeNull();
+		expect(await db.announcements.update(first.id, once, 'ada@raineworks.com')).toBeNull();
+	});
+
+	test('refuse a schedule that can’t be', async () => {
+		for (const broken of [
+			{ ...once, repeat: 'daily' as const },
+			{ ...weekly, repeatDays: [] },
+			{ ...weekly, repeatDays: [8] },
+			{ ...weekly, endsAt: weekly.startsAt },
+			{ ...once, repeatUntil: '2027-06-30' },
+		]) {
+			expect(async () => db.announcements.create(broken, 'raine@raineworks.com')).toThrow();
+		}
 	});
 });
 

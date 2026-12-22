@@ -87,9 +87,18 @@ export const activityQuery = () =>
 export const statusQuery = () =>
 	queryOptions({ queryKey: ['admin', 'status'], queryFn: () => call(api.api.admin.status.$get()) });
 
-/** The announcement, with who set it. */
-export const announcementQuery = () =>
-	queryOptions({ queryKey: ['admin', 'announcement'], queryFn: () => call(api.api.admin.announcement.$get()) });
+/** Every announcement, asked again each minute: they come on and off by themselves. */
+export const announcementsQuery = () =>
+	queryOptions({
+		queryKey: ['admin', 'announcements'],
+		queryFn: () => call(api.api.admin.announcements.$get()),
+		refetchInterval: 60_000,
+	});
+
+/** An announcement, as `GET /api/admin/announcements` gives it. */
+export type AnnouncementView = Awaited<
+	ReturnType<NonNullable<ReturnType<typeof announcementsQuery>['queryFn']>>
+>['announcements'][number];
 
 /** Where signing in starts, coming back to `returnTo` (a path in admin; the server keeps it there). */
 export const signInHref = (returnTo: string): string =>
@@ -116,6 +125,10 @@ const ACTION_LABELS: Record<string, string> = {
 	'message.unread': 'marked a message new',
 	'message.archive': 'archived a message',
 	'message.delete': 'deleted a message',
+	'announcement.create': 'wrote an announcement',
+	'announcement.update': 'changed an announcement',
+	'announcement.delete': 'deleted an announcement',
+	// From before there could be several.
 	'announcement.set': 'set the announcement',
 	'announcement.clear': 'cleared the announcement',
 	'cache.clear': 'cleared a cache',

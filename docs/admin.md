@@ -1,7 +1,7 @@
 # Admin
 
 The back office at `/admin` (`@raineworks/web-admin`, served by `@raineworks/server` from `/api/admin`): the contact
-form's messages, the announcement on every page of the site, the activity log, and the site's status and caches.
+form's messages, the announcements on the site's pages, the activity log, and the site's status and caches.
 Only an account at `@raineworks.com` signs in, through Google Workspace with SAML 2.0. Its data is in PostgreSQL
 ([database.md](database.md)).
 
@@ -11,14 +11,34 @@ Only an account at `@raineworks.com` signs in, through Google Workspace with SAM
 
 | Page | What |
 | --- | --- |
-| Dashboard (`/admin/`) | New messages, this week's, archived; the announcement; the latest activity |
+| Dashboard (`/admin/`) | New messages, this week's, archived; the announcement on the site and the next one due; the latest activity |
 | Messages (`/admin/messages`) | The contact form's messages by state (new, read, archived), newest first. A message opens on its own page, which marks it read; from there: reply in Gmail (or the device's mail app, or copy the address), archive (or move back to the inbox), mark new, delete after confirming |
-| Announcement (`/admin/announcement`) | A notice on every page of the site: its text, tone (news, good news, heads-up) and an optional link (a page of the site, or `https:`), previewed as the site shows it. It shows as a banner under the header of each page within a minute, dismissible per visitor |
+| Announcements (`/admin/announcements`) | Notices for every page of the site: each one's text, tone (news, good news, heads-up) and optional link (a page of the site, or `https:`), previewed as the site shows it, and [when it shows](#announcements). Each is a banner under the header of each page, dismissible per visitor |
 | Activity (`/admin/activity`) | Everything done in admin: who, what, when, and the request's id. Append-only |
 | Status (`/admin/status`) | Each zone's build, the server, the database, what's set up (SAML, X), and clearing the caches of GitHub's projects and docs and X's articles |
 
 Every change admin makes writes an activity entry in the same transaction as the change. A message's activity
 entries never hold what it said.
+
+### Announcements
+
+An announcement shows **from** a date and time (or at once), **until** one, when it comes off by itself (or until it's
+deleted), and can **repeat**: daily, weekly on chosen days, monthly or yearly, for as long each time as the first,
+for good or until a last day.
+
+- **Its times are wall-clock ones** in the writer's time zone, stored as such (`timestamp`, with the zone beside it):
+  "Mondays at 9:00" stays at 9:00 when the clocks change. One on the 31st shows on a shorter month's last day.
+- **One shows at a time:** the one that came on last. A scheduled one takes over from a standing one, which comes back
+  when it's done.
+- **Nothing runs on a timer.** `GET /api/announcement` works out which one is on from the schedules each time it's
+  asked (`lib/announcements`, `@raineworks/tools/announcement-schedule`), keeping the rows 30 seconds, so one comes on
+  and off to the second for a page loaded then. A page left open asks again when its announcement ends.
+- **Dismissing** remembers one showing: a repeating one shows again the next time, and so does one whose words change.
+  Moving when it ends doesn't show it again.
+- **One that's over stays in the list** until it's deleted: change its times to use it again.
+
+The site's one announcement from before there could be several (the `announcement` setting) is moved in with the rest as
+the server starts (`adoptLegacyAnnouncement`), to stay until it's deleted.
 
 ## Signing in
 

@@ -13,7 +13,7 @@ change that area.
 | [docs/development.md](docs/development.md) | Running, testing, releasing or deploying |
 | [docs/frontend.md](docs/frontend.md) | Touching `@raineworks/ui`, a web zone (`packages/web-*`), the design system or the About dialog |
 | [docs/database.md](docs/database.md) | Touching `@raineworks/database`: a table, a query, a migration, the server's role |
-| [docs/admin.md](docs/admin.md) | Touching admin (`/api/admin`, `/api/auth`, `web-admin`), signing in, sessions or the announcement |
+| [docs/admin.md](docs/admin.md) | Touching admin (`/api/admin`, `/api/auth`, `web-admin`), signing in, sessions or the announcements |
 | `packages/*/README.md` | Working inside one package (every package has one) |
 
 ## Raineworks base rules

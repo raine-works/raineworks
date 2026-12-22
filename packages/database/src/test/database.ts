@@ -54,5 +54,5 @@ export function testDatabase(): Database {
 
 /** Empties every table the site writes (not the activity log, which can't be emptied: tests read it by `actor`). */
 export async function emptyTables(db: Database = testDatabase()): Promise<void> {
-	await db.sql.unsafe('TRUNCATE contact_messages, admin_sessions, site_settings, core.cache');
+	await db.sql.unsafe('TRUNCATE announcements, contact_messages, admin_sessions, site_settings, core.cache');
 }

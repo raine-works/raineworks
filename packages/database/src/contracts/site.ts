@@ -56,3 +56,35 @@ export interface SiteSetting {
 	updatedAt: Date;
 	updatedBy: string;
 }
+
+/** An announcement's tones, in `announcement_tone`'s order (`0005_announcements`). */
+export const ANNOUNCEMENT_TONES = ['info', 'success', 'warning'] as const;
+
+/** How often an announcement repeats, in `announcement_repeat`'s order (`0005_announcements`). */
+export const ANNOUNCEMENT_REPEATS = ['daily', 'weekly', 'monthly', 'yearly'] as const;
+
+/** What `db.announcements.create` and `update` take: what it says, and when it shows. */
+export interface AnnouncementInput {
+	text: string;
+	tone: (typeof ANNOUNCEMENT_TONES)[number];
+	href: string | null;
+	linkText: string | null;
+	/** By the clock in `timeZone`, to the minute (`2027-01-04T09:00`); `null` shows it at once. */
+	startsAt: string | null;
+	/** The same, when it comes off; `null` keeps it until it's deleted. */
+	endsAt: string | null;
+	repeat: (typeof ANNOUNCEMENT_REPEATS)[number] | null;
+	/** A weekly one's days, 1 (Monday) to 7 (Sunday); none for any other. */
+	repeatDays: number[];
+	/** The last day a showing may start (`2027-06-30`); `null` repeats for good. */
+	repeatUntil: string | null;
+	timeZone: string;
+}
+
+/** An announcement for every page of the site, and who last changed it when. */
+export interface StoredAnnouncement extends AnnouncementInput {
+	id: string;
+	createdAt: Date;
+	updatedAt: Date;
+	updatedBy: string;
+}

@@ -46,7 +46,7 @@ export function SignInPanel({
 						<p className="text-gradient font-mono text-[11px] tracking-[0.25em] uppercase">raineworks admin</p>
 						<h1 className="text-2xl font-semibold tracking-tight text-balance">Welcome back</h1>
 						<p className="text-sm text-pretty text-muted-foreground">
-							Messages, the announcement and the site’s status, for the raineworks team.
+							Messages, announcements and the site’s status, for the raineworks team.
 						</p>
 					</div>
 
