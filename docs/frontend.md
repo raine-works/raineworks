@@ -105,6 +105,9 @@ and Geist Mono. The brand is monochrome, like the logo, with one accent: a gradi
   them all from `blocks/brand`, with Chrome, and the site's favicons and home-screen icon with them; run it again when
   the logo or the accent changes. `bun run wallpapers` draws `brand/wallpapers/` the same way: three dark designs
   (halo, storm, eclipse) for phones and desktops, at each screen's exact size.
+- **Holidays:** the site's easter egg, a character beside the logo around a holiday (`web-marketing`'s
+  `components/holiday-egg`; `?holiday=<id>` previews one). Its drawings and confetti keep their own colours: they're
+  illustrations, not part of the theme.
 - **Announcement:** `blocks/announcement` is a notice admin writes for every page (`@raineworks/tools/announcement`):
   the site shows it as a banner the full width of the page, attached under the header (`web-marketing`'s
   `components/site-announcement`, loaded in the browser, dismissible per showing, and gone when it's over on a page left open too); admin shows the same banner as

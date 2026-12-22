@@ -39,6 +39,11 @@ opening About, social links, coffee), with admin's announcement as a full-width 
 with the head its route declares (`staticData.head` in `src/router.tsx`: title, description, share card; Home adds
 Raine as schema.org JSON-LD). The projects load in the browser, never prerendered: placeholder cards hold their place until they're in.
 
+Around a holiday, a small character sits beside the logo (`src/components/holiday-egg.tsx`): a tap makes it hop and
+says something. The holidays, their dates, how early each turns up and the lines are in `src/components/holidays.ts`,
+the drawings in `holiday-art.tsx` (loaded only while there's a holiday). It's the visitor's own day, so it's worked out
+in the browser. `?holiday=halloween` shows one on any day (any id in `holidays.ts`); `?holiday=none` hides them.
+
 The articles are off until the server has an X API token (`X_BEARER_TOKEN`): `GET /api/articles` says
 `{ enabled: false }`, the nav leaves Articles out (it's listed only once the browser hears they're on, never
 prerendered), the server sends the 404 for `/articles` (and the route's `beforeLoad` makes it the 404 in the browser too, so it hydrates as one), and there's no `/feed.xml`. The page is `unlisted`, so
