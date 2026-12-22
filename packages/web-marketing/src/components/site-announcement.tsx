@@ -1,7 +1,8 @@
 /**
  * The site's announcement (`GET /api/announcement`, set in admin), a banner across the page under the header until
- * it's dismissed. It loads in the browser, never prerendered, so it slides open when it arrives. Dismissing remembers its id on this device (`lib/browser-storage`): a new announcement, or
- * this one changed, shows again.
+ * it's dismissed. It loads in the browser, never prerendered, so it slides open when it arrives. One that comes off at a set time does so on a page left open too: the page asks again then.
+ * Dismissing remembers its id on this device (`lib/browser-storage`): a new announcement, this one changed, or its next
+ * showing when it repeats, shows again.
  *
  * @module components/site-announcement
  */
@@ -15,12 +16,24 @@ import { useSyncExternalStore } from 'react';
 /** Where the dismissed announcement's id is remembered. */
 const DISMISSED_KEY = 'raineworks.announcement.dismissed';
 
+/** The longest wait before asking again: a timer can't be set for longer than some 24 days. */
+const MAX_WAIT_MS = 3_600_000;
+
+/** How long until the page asks again: when the announcement comes off (just after), or not at all if it stays. */
+function untilItEnds(endsAt: string | null | undefined): number | false {
+	if (!endsAt) return false;
+	const left = Date.parse(endsAt) - Date.now();
+	// Past its end by this device's clock, which may be wrong: the server says whether it's off, each minute.
+	return left > 0 ? Math.min(left + 1_000, MAX_WAIT_MS) : 60_000;
+}
+
 /** The announcement, from the server (which keeps it half a minute). */
 export const announcementQuery = () =>
 	queryOptions({
 		queryKey: ['announcement'],
 		queryFn: async () => (await unwrap(api.api.announcement.$get())).announcement,
 		staleTime: 60_000,
+		refetchInterval: (query) => untilItEnds(query.state.data?.endsAt),
 	});
 
 const listeners = new Set<() => void>();

@@ -44,7 +44,8 @@ describe('the OpenAPI document', () => {
 		expect(spec.info).toMatchObject({ title: 'raineworks API', version: '2026.11.1 (abc1234)' });
 		expect(Object.keys(spec.paths).sort()).toEqual([
 			'/api/admin/activity',
-			'/api/admin/announcement',
+			'/api/admin/announcements',
+			'/api/admin/announcements/{id}',
 			'/api/admin/caches/{cache}/clear',
 			'/api/admin/messages',
 			'/api/admin/messages/{id}',

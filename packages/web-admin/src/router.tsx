@@ -5,7 +5,7 @@
  * /admin                 the dashboard: new messages, the announcement, the latest activity
  * /admin/messages        the contact form's messages, by state (`?status=new|read|archived`)
  * /admin/messages/<id>   a message: reply, archive, mark new, delete
- * /admin/announcement    the notice on every page of the site
+ * /admin/announcements   the notices on every page of the site, and when each shows
  * /admin/activity        what admin did
  * /admin/status          what's running, what's set up, the caches
  * /admin/sign-in         signing in, and why it didn't work (`?error=`)
@@ -72,11 +72,11 @@ const messageRoute = createRoute({
 	component: lazyRouteComponent(() => import('@raineworks/web-admin/routes/message'), 'MessagePage'),
 });
 
-const announcementRoute = createRoute({
+const announcementsRoute = createRoute({
 	getParentRoute: () => rootRoute,
-	path: '/announcement',
-	staticData: { head: head('Announcement', 'The notice on every page of the site.') },
-	component: lazyRouteComponent(() => import('@raineworks/web-admin/routes/announcement'), 'AnnouncementPage'),
+	path: '/announcements',
+	staticData: { head: head('Announcements', 'The notices on every page of the site, and when each shows.') },
+	component: lazyRouteComponent(() => import('@raineworks/web-admin/routes/announcements'), 'AnnouncementsPage'),
 });
 
 const activityRoute = createRoute({
@@ -106,7 +106,7 @@ export const router = createRouter({
 		dashboardRoute,
 		messagesRoute,
 		messageRoute,
-		announcementRoute,
+		announcementsRoute,
 		activityRoute,
 		statusRoute,
 		signInRoute,

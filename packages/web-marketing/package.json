@@ -20,7 +20,8 @@
 		"@ui-sdk/react": "catalog:",
 		"lucide-react": "catalog:",
 		"react": "catalog:",
-		"react-dom": "catalog:"
+		"react-dom": "catalog:",
+		"sonner": "catalog:"
 	},
 	"devDependencies": {
 		"@raineworks/tsconfig": "workspace:*",

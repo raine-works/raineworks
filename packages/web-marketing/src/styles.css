@@ -10,3 +10,117 @@
 	background-size: 2.5rem 2.5rem;
 	mask-image: radial-gradient(ellipse 50% 65% at 50% 0%, black 25%, transparent 100%);
 }
+
+/* The holidays' characters (components/holiday-art): a gentle idle motion (a bob, a wiggle with rests, a
+   heartbeat, twinkling sparkles), a hop and a burst of confetti on a tap; all still for reduced motion */
+@layer components {
+	.holiday-bob {
+		animation: holiday-bob 2.8s ease-in-out infinite;
+	}
+	.holiday-wiggle {
+		transform-origin: 50% 90%;
+		animation: holiday-wiggle 3.6s ease-in-out infinite;
+	}
+	.holiday-beat {
+		animation: holiday-beat 1.6s ease-in-out infinite;
+	}
+	.holiday-twinkle {
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: holiday-twinkle 1.8s ease-in-out infinite;
+	}
+	.holiday-hop {
+		transform-origin: 50% 100%;
+		animation: holiday-hop 560ms cubic-bezier(0.3, 1.5, 0.5, 1);
+	}
+	.holiday-burst {
+		top: 0;
+		left: 0;
+		opacity: 0;
+		animation: holiday-burst 750ms cubic-bezier(0.2, 0.7, 0.3, 1);
+	}
+	@keyframes holiday-bob {
+		50% {
+			transform: translateY(-7%);
+		}
+	}
+	@keyframes holiday-wiggle {
+		0%,
+		70%,
+		100% {
+			transform: rotate(0);
+		}
+		76% {
+			transform: rotate(-9deg);
+		}
+		84% {
+			transform: rotate(8deg);
+		}
+		92% {
+			transform: rotate(-4deg);
+		}
+	}
+	@keyframes holiday-beat {
+		0%,
+		40%,
+		100% {
+			transform: scale(1);
+		}
+		12% {
+			transform: scale(1.1);
+		}
+		24% {
+			transform: scale(1.03);
+		}
+		32% {
+			transform: scale(1.09);
+		}
+	}
+	@keyframes holiday-twinkle {
+		50% {
+			transform: scale(0.45);
+			opacity: 0.55;
+		}
+	}
+	@keyframes holiday-hop {
+		0% {
+			transform: none;
+		}
+		25% {
+			transform: translateY(-35%) scale(1.15) rotate(-8deg);
+		}
+		55% {
+			transform: translateY(0) scale(1.12, 0.88);
+		}
+		75% {
+			transform: translateY(-8%) scale(0.96, 1.04) rotate(4deg);
+		}
+		100% {
+			transform: none;
+		}
+	}
+	@keyframes holiday-burst {
+		from {
+			opacity: 1;
+			transform: translate(-50%, -50%) scale(1);
+		}
+		to {
+			opacity: 0;
+			transform: translate(calc(var(--dx) - 50%), calc(var(--dy) - 50%)) scale(0.4) rotate(120deg);
+		}
+	}
+	.holiday-bob,
+	.holiday-wiggle,
+	.holiday-beat,
+	.holiday-twinkle,
+	.holiday-hop {
+		@media (prefers-reduced-motion: reduce) {
+			animation: none;
+		}
+	}
+	.holiday-burst {
+		@media (prefers-reduced-motion: reduce) {
+			display: none;
+		}
+	}
+}

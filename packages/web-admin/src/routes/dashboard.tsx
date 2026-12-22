@@ -1,6 +1,6 @@
 /**
  * Admin's home (`/admin`): what needs looking at. How many messages are new and came in this week, the announcement
- * on the site, and what admin did last.
+ * on the site or due next, and what admin did last.
  *
  * @module routes/dashboard
  */
@@ -10,7 +10,7 @@ import { QueryState } from '@raineworks/ui/blocks/query-state';
 import { Button } from '@raineworks/ui/components/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@raineworks/ui/components/card';
 import { ActivityItem } from '@raineworks/web-admin/components/activity-item';
-import { overviewQuery } from '@raineworks/web-admin/lib/admin';
+import { fullDateTime, overviewQuery } from '@raineworks/web-admin/lib/admin';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ArrowRightIcon } from 'lucide-react';
@@ -64,14 +64,27 @@ export function DashboardPage() {
 										<h2>Announcement</h2>
 									</CardTitle>
 									<Button asChild variant="outline" size="sm">
-										<Link to="/announcement">{data.announcement ? 'Change' : 'Set one'}</Link>
+										<Link to="/announcements">{data.announcement || data.nextAnnouncement ? 'All' : 'Write one'}</Link>
 									</Button>
 								</CardHeader>
-								<CardContent>
+								<CardContent className="flex flex-col gap-3">
 									{data.announcement ? (
-										<p className="text-pretty">{data.announcement.text}</p>
+										<div className="flex flex-col gap-1">
+											<p className="text-pretty">{data.announcement.text}</p>
+											{data.announcement.endsAt && (
+												<p className="text-sm text-muted-foreground">Until {fullDateTime(data.announcement.endsAt)}</p>
+											)}
+										</div>
 									) : (
-										<p className="text-muted-foreground">None: the site shows no notice.</p>
+										<p className="text-muted-foreground">None now: the site shows no notice.</p>
+									)}
+									{data.nextAnnouncement && (
+										<div className="flex flex-col gap-1 border-t pt-3">
+											<p className="text-pretty">{data.nextAnnouncement.text}</p>
+											<p className="text-sm text-muted-foreground">
+												Next, {fullDateTime(data.nextAnnouncement.startsAt)}
+											</p>
+										</div>
 									)}
 								</CardContent>
 							</Card>

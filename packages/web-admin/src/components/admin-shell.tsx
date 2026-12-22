@@ -28,7 +28,7 @@ import { toast } from 'sonner';
 const NAV = [
 	{ to: '/', label: 'Dashboard', exact: true },
 	{ to: '/messages', label: 'Messages', exact: false },
-	{ to: '/announcement', label: 'Announcement', exact: false },
+	{ to: '/announcements', label: 'Announcements', exact: false },
 	{ to: '/activity', label: 'Activity', exact: false },
 	{ to: '/status', label: 'Status', exact: false },
 ] as const;

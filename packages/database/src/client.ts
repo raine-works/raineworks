@@ -20,6 +20,7 @@
 import {
 	type BunSql,
 	createActivityQueries,
+	createAnnouncementQueries,
 	createCacheQueries,
 	createMessageQueries,
 	createSessionQueries,
@@ -42,6 +43,7 @@ export class Database {
 	/** The raw handle: for code inside this package (and its tests) only. */
 	readonly sql: BunSql;
 	readonly activity;
+	readonly announcements;
 	readonly cache;
 	readonly messages;
 	readonly sessions;
@@ -50,6 +52,7 @@ export class Database {
 	constructor(sql: BunSql) {
 		this.sql = sql;
 		this.activity = createActivityQueries(sql);
+		this.announcements = createAnnouncementQueries(sql);
 		this.cache = createCacheQueries(sql);
 		this.messages = createMessageQueries(sql);
 		this.sessions = createSessionQueries(sql);

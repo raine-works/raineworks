@@ -33,6 +33,15 @@ describe('the server’s role', () => {
 		expect(await asServer(`UPDATE contact_messages SET message = 'edited'`)).toStartWith('refused');
 	});
 
+	test('writes, reads, changes and deletes announcements, but not when one was written', async () => {
+		const insert = `INSERT INTO announcements (updated_by, text, tone, time_zone) VALUES ('a@raineworks.com', 'Hi', 'info', 'UTC')`;
+		expect(await asServer(insert)).toBe('allowed');
+		expect(await asServer('SELECT * FROM announcements')).toBe('allowed');
+		expect(await asServer(`UPDATE announcements SET text = 'Hello', ends_at = '2027-01-04 17:00'`)).toBe('allowed');
+		expect(await asServer('DELETE FROM announcements')).toBe('allowed');
+		expect(await asServer('UPDATE announcements SET created_at = NOW()')).toStartWith('refused');
+	});
+
 	test('reads and adds to the activity log, never changes it', async () => {
 		expect(await asServer(`INSERT INTO core.activity (actor, action) VALUES ('a@raineworks.com', 'a.b')`)).toBe(
 			'allowed',

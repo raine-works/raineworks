@@ -3,9 +3,9 @@
  *
  * ```
  * /healthz, /readyz            probes
- * /api/admin/*                 the back office (`web-admin`): messages, activity, status, caches, the announcement
+ * /api/admin/*                 the back office (`web-admin`): messages, activity, status, caches, announcements
  *                              (routers/admin; a signed-in admin only, middleware/admin)
- * /api/announcement            the notice for every page of the site (routers/announcement; kept 30 seconds)
+ * /api/announcement            the notice on every page of the site now (routers/announcement; kept 30 seconds at most)
  * /api/auth/*                  signing in to admin with SAML and out again (routers/auth, lib/saml, lib/session)
  * /api/articles                Raine's articles on X (lib/x; cached an hour; `enabled: false` without X_BEARER_TOKEN)
  * /api/build                   the build a zone is serving, for its update check (lib/spa)

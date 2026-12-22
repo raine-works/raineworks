@@ -4,6 +4,8 @@
  *
  * The announcement, when there is one, hangs under the header, the full width of the page.
  *
+ * Around a holiday, its character sits beside the logo (`components/holiday-egg`).
+ *
  * The accent gradient (`globals.css`) is in the logo's mark, the hairlines under the header and over the footer, and
  * under the page you're on.
  *
@@ -16,6 +18,7 @@ import { ThemeToggle } from '@raineworks/ui/blocks/theme-toggle';
 import { COPYRIGHT_HOLDER } from '@raineworks/ui/lib/brand';
 import { CoffeeButton } from '@raineworks/web-marketing/components/coffee-button';
 import { clientYear, serverYear, subscribeNever } from '@raineworks/web-marketing/components/copyright-year';
+import { HolidayEgg } from '@raineworks/web-marketing/components/holiday-egg';
 import { MobileNav } from '@raineworks/web-marketing/components/mobile-nav';
 import { useNavLinks } from '@raineworks/web-marketing/components/nav';
 import { SiteAnnouncement } from '@raineworks/web-marketing/components/site-announcement';
@@ -43,6 +46,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 					>
 						<AppLogo gradient className="h-6" />
 					</Link>
+					<HolidayEgg />
 					<nav aria-label="Main" className="ml-auto hidden items-center gap-0.5 md:flex">
 						{links
 							.filter((link) => link.to !== '/')

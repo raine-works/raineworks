@@ -34,7 +34,7 @@ The registry is `@raineworks/tools/zones`, shared by the server (routing), the b
 | Zone | Package | Path | What |
 | --- | --- | --- | --- |
 | `marketing` | `@raineworks/web-marketing` | `/` | Raine Petersen's site: home, work, projects, hobbies, contact |
-| `admin` | `@raineworks/web-admin` | `/admin` | The back office: messages, the announcement, activity, status ([admin.md](admin.md)) |
+| `admin` | `@raineworks/web-admin` | `/admin` | The back office: messages, announcements, activity, status ([admin.md](admin.md)) |
 
 A zone under a path of its own is at that path with a slash (`/admin/`), where TanStack Router matches its home; the
 server sends `/admin` there (308). Prerendering loads each page under the zone's basepath.
@@ -58,9 +58,9 @@ Every zone shares the origin, so they share cookies and `localStorage` (the them
 
 ```
 /healthz, /readyz            probes (outside /api)
-/api/admin/*                 the back office: messages, activity, status, caches, the announcement (routers/admin;
+/api/admin/*                 the back office: messages, activity, status, caches, announcements (routers/admin;
                              a signed-in admin only, and the site's own origin for a change: middleware/admin)
-/api/announcement            the notice for every page of the site (routers/announcement; kept 30 seconds)
+/api/announcement            the notice on every page of the site now (routers/announcement; kept 30 seconds at most)
 /api/auth/*                  signing in to admin with SAML, the session, signing out (routers/auth; admin.md)
 /api/articles                Raine's articles on X (lib/x; cached an hour; `{ enabled: false }` without X_BEARER_TOKEN)
 /api/build                   the build a zone is serving, for its update check
