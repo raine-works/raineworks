@@ -7,7 +7,7 @@ hand-written migrations, embedded as text so the server's binary carries them. H
 | Path | What |
 | --- | --- |
 | `src/client.ts` | `Database` (a namespace per table, `transaction`, `ping`, `close`) and `createDatabase(url)` |
-| `src/queries/*.ts` | The only place SQL is written: `cache`, `activity`, `messages`, `sessions`, `settings` |
+| `src/queries/*.ts` | The only place SQL is written: `cache`, `activity`, `announcements`, `messages`, `sessions`, `settings` |
 | `src/contracts/*.ts` | The rows and inputs the queries return and take, and the enum tuples |
 | `src/migrations/NNNN_*.sql` | `-- up` / `-- down`, listed in `src/migrations/index.ts` |
 | `src/migrator.ts` | `Migrator`: `up`, `down`, `status`, one transaction each, under an advisory lock |
