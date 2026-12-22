@@ -39,6 +39,7 @@ import {
 import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, type ReactNode, useId, useState } from 'react';
 import { toast } from 'sonner';
+import '@raineworks/tools/prototypes';
 
 const TONE_LABELS: Record<AnnouncementTone, string> = { info: 'News', success: 'Good news', warning: 'Heads-up' };
 

@@ -12,6 +12,7 @@ import { Card, CardContent } from '@raineworks/ui/components/card';
 import { ActivityItem } from '@raineworks/web-admin/components/activity-item';
 import { activityQuery } from '@raineworks/web-admin/lib/admin';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import '@raineworks/tools/prototypes';
 
 export function ActivityPage() {
 	const query = useInfiniteQuery(activityQuery());
