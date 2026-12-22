@@ -14,6 +14,7 @@ import { fullDateTime, overviewQuery } from '@raineworks/web-admin/lib/admin';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ArrowRightIcon } from 'lucide-react';
+import '@raineworks/tools/prototypes';
 
 /** One number, what it counts, and where to see them. */
 function Stat({

@@ -19,6 +19,7 @@ import {
 } from '@raineworks/web-admin/lib/admin';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
+import '@raineworks/tools/prototypes';
 
 const route = getRouteApi('/messages');
 

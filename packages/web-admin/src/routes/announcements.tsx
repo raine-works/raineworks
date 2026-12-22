@@ -28,6 +28,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { PencilIcon, PlusIcon, RepeatIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import '@raineworks/tools/prototypes';
 
 const STATE_LABELS: Record<AnnouncementView['state'], string> = {
 	showing: 'On the site',
