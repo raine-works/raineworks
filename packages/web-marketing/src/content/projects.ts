@@ -98,10 +98,10 @@ export const projects: ProjectEntry[] = [
 	{
 		repo: 'ha-googletv',
 		slug: 'ha-googletv',
-		title: 'Raineworks TV',
+		title: 'Google TV by Raineworks',
 		summary:
 			'A Home Assistant integration with a TV app of its own for Google TV and Android TV: control, notifications, live cameras, media and dashboards.',
-		// The TV app’s icon, Raineworks TV’s own (the integration’s icon in Home Assistant is Google TV’s)
+		// The TV app’s icon (Google TV’s, as the integration’s is in Home Assistant)
 		logo: 'android/play/icon-512.png',
 		privacyPolicy: 'privacy-policy',
 		disclaimer:
@@ -166,7 +166,7 @@ export const projects: ProjectEntry[] = [
 			'A Music Assistant provider that names the song playing on a turntable or other live input without metadata, and shows its title, artist, album and cover art.',
 		logo: 'assets/logo.png',
 		disclaimer:
-			'Not affiliated with, authorized or endorsed by the Music Assistant project, the Open Home Foundation, Shazam or ACRCloud. Their names and logos are their owners’.',
+			'Not affiliated with, authorized or endorsed by the Music Assistant project, the Open Home Foundation, Shazam, ACRCloud or AudD. Their names and logos are their owners’.',
 	},
 	{
 		repo: 'ha-everscent',
@@ -215,7 +215,7 @@ export const projects: ProjectEntry[] = [
 		slug: 'devcontainer-features',
 		title: 'Dev container features',
 		summary:
-			'Small, dependable dev container features for Bun, Deno and Node.js, with a checksum-verified Node.js install and your choice of package managers.',
+			'Small, dependable dev container features for Bun, Deno and Node.js, each install verified by checksum, with your choice of package managers for Node.js.',
 	},
 ];
 

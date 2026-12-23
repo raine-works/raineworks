@@ -42,7 +42,7 @@ previews (Slack, iMessage, X, LinkedIn) see each page for what it is.
   or the words change; the build serves it under a content-hashed name, so a changed image is a new URL to every
   cache.
 - **`sitemap.xml` and `robots.txt`** list every page found, at `SITE_URL` (`lib/brand`), but one whose head is `unlisted` (a
-  page that may be off, like the articles).
+  page that may be off, like the articles, or admin's, which are `noindex` too).
 - **Hydration waits for the first paint.** The page is all in its HTML (its links work without a script), so its
   script loads once the content has painted (`hydrateAfterLoad`, `@raineworks/tools/build`) and never competes with
   the stylesheet and fonts. The router is marked server-rendered (`router.ssr`) so the tree it hydrates is the one

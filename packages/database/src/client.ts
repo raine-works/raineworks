@@ -64,7 +64,7 @@ export class Database {
 		return this.sql.begin((tx) => fn(new Database(tx as unknown as BunSql))) as Promise<T>;
 	}
 
-	/** Resolves once the database answers a query; rejects when it doesn't (the server's readiness probe). */
+	/** Resolves once the database answers a query; rejects when it doesn't (admin's status page). */
 	async ping(): Promise<void> {
 		await this.sql`SELECT 1`;
 	}

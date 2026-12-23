@@ -82,5 +82,6 @@ jobs:
       guide: >-
         The notes' format is in docs/development.md ("Releases"): frontmatter with a `title` (what the release is
         about, in a few words) and a `date`, then `##` headings by area with short bullets. The readers are people
-        visiting Raine Petersen's personal site, raineworks.com. There's one zone, `marketing` (`ZONES` in
-        packages/tools/src/zones.ts), so no `::: for` blocks are needed.
+        visiting Raine Petersen's personal site, raineworks.com. There are two zones (`ZONES` in
+        packages/tools/src/zones.ts): `marketing`, the site, and `admin`, which only Raine sees. Put anything that only
+        changes admin in a `::: for admin` … `:::` block, so the site's What's new doesn't show it.

@@ -2,8 +2,8 @@
  * `@raineworks/api` — the typed client for the API, for the web zones and any other client (a native app, a script).
  *
  * A Hono `hc` client over the server's `AppType`, so request and response types flow from the routes with no
- * codegen. Its `fetch` times requests out, the body's reading included (an event stream excepted, once open). Once the app has sign-in, this is
- * where the session belongs: a client that holds it, a `fetch` that attaches its token and refreshes it on a 401.
+ * codegen. Its `fetch` times requests out, the body's reading included (an event stream excepted, once open). Admin's
+ * session is a cookie the browser sends by itself, so no token is held here.
  *
  * @module @raineworks/api
  */
@@ -84,8 +84,8 @@ function untilRead(response: Response, done: () => void): Response {
  *
  * ```ts
  * const api = createApiClient({ url: '' });
- * const res = await api.api.config.$get();
- * if (res.ok) console.log((await res.json()).environment);
+ * const res = await api.api.projects.$get();
+ * if (res.ok) console.log(await res.json());
  * ```
  */
 export function createApiClient(options: CreateApiClientOptions) {

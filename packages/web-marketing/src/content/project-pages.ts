@@ -29,12 +29,12 @@ export const projectPages: Record<string, ProjectPage> = {
 			'Raineworks Dashboards are Home Assistant dashboards that work like an app: one for desktops and phones, and one for wall tablets. They’re built with Preact, shadcn/ui and Tailwind CSS, and they discover your house on their own: lights by room and floor, locks, garage doors, cameras, thermostats, curtains, fans, music, TVs and people.',
 			'You add a card and there’s nothing to configure per entity. Each feature is a module that turns itself on when your house has what it needs, and stays out of the way when it doesn’t.',
 			'Its themes style Home Assistant itself, not just the cards: Raineworks, with this site’s gradient edges and glow, Neutral and five colors, and an editor for your own that takes themes from shadcn and tweakcn. Each person picks theirs.',
-			'It comes with a Home Assistant integration, installed from the Home Assistant Marketplace, that serves the cards on every page, says who the household is, and gives the dashboards what Home Assistant alone can’t: announcements, phone pushes, to-do assignment, bedtime switches and the wall tablets’ hardware.',
+			'It comes with a Home Assistant integration, installed from the Home Assistant Marketplace, that serves the cards on every page, says who the household is, and gives the dashboards what Home Assistant alone can’t: announcements, phone pushes, to-do assignment, timers, thermostat presets, bedtime switches and the wall tablets’ hardware.',
 		],
 		highlights: [
 			{
-				title: 'Two cards, whole dashboards',
-				text: 'A home dashboard for desktops and phones, three columns on a wide screen and a tab per section on a phone, and a wall panel card sized for fingers, with its own floor first.',
+				title: 'Whole dashboards, or your own layout',
+				text: 'A home dashboard for desktops and phones, three columns on a wide screen and a tab per section on a phone, and a wall panel card sized for fingers, with its own floor first. Each section is a card too, for a layout of your own.',
 			},
 			{
 				title: 'Lighting and scenes',
@@ -42,15 +42,15 @@ export const projectPages: Record<string, ProjectPage> = {
 			},
 			{
 				title: 'Security and cameras',
-				text: 'Alarmo with a PIN pad and countdowns, locks with their door sensors, garage doors, open doors and windows, and live WebRTC cameras with pinch to zoom, talkback and UniFi Protect clips.',
+				text: 'Alarmo with a PIN pad and countdowns, locks with their door sensors, garage doors, open doors and windows, and live WebRTC cameras with pinch to zoom, talkback, UniFi Protect clips and widgets on the picture: lights, locks, garage doors, scenes and other cameras.',
 			},
 			{
 				title: 'Climate, music and the header',
-				text: 'Thermostats with presets, curtains, fans and scent diffusers; a Music Assistant player with the whole queue, browsing and a party mode; and weather, calendar, to-do lists, people on a map, energy, TVs and the daily brief up top.',
+				text: 'Thermostats with presets of your own, curtains, fans, scent diffusers and robot vacuums; a Music Assistant player with the whole queue, browsing and a party mode; and weather, calendar, to-do lists, people on a map, energy, TVs, the house’s timers and the daily brief up top. The weather outside can drift faintly over it all.',
 			},
 			{
 				title: 'Messages and Assist',
-				text: 'Announcements on your speakers and TVs, typed or recorded, pushes to phones, notes on a receipt printer, and Assist with voice, with a glow along the bottom of the screen while it listens.',
+				text: 'Announcements on your speakers and TVs, typed or recorded, pushes to phones that each person picks by kind, notes on a receipt printer, and Assist with voice, with a glow along the bottom of the screen while it listens.',
 			},
 			{
 				title: 'Wall tablets, handled',
@@ -128,7 +128,7 @@ export const projectPages: Record<string, ProjectPage> = {
 			{
 				heading: 'Getting started',
 				body: [
-					'You build the image with kas on a Linux host, then install the integration in Home Assistant 2026.10 or newer. A QEMU build is the quickest way to see the kiosk, the voice agent and a preview of the light bar without hardware.',
+					'You build the image with kas on a Linux host, then install the integration in Home Assistant 2026.12 or newer. A QEMU build is the quickest way to see the kiosk, the voice agent and a preview of the light bar without hardware.',
 				],
 				points: [
 					'Create development signing keys with scripts/gen-dev-keys.sh, then build an image with kas build and a machine file: QEMU, Compute Module 4, or Compute Module 5 with the 10.1-inch Touch Display 2.',
@@ -155,7 +155,7 @@ export const projectPages: Record<string, ProjectPage> = {
 	},
 	'ha-googletv': {
 		overview: [
-			'Raineworks TV is an unofficial Home Assistant integration for Google TV and Android TV, with a TV app of its own. One local connection does what used to take the Android TV Remote, Google Cast and ADB integrations together, and a few things none of them can.',
+			'Google TV by Raineworks is an unofficial Home Assistant integration for Google TV and Android TV, with a TV app of its own. One local connection does what used to take the Android TV Remote, Google Cast and ADB integrations together, and a few things none of them can.',
 			'It’s for anyone running Home Assistant with a Google TV or Android TV in the house. You can control the TV, know what it’s doing, and put notifications, cameras and dashboards on screen over whatever’s on, HDMI inputs included.',
 			'Everything stays on your network, except optional lookups of app icons and artwork, which one setting turns off.',
 		],
@@ -190,12 +190,12 @@ export const projectPages: Record<string, ProjectPage> = {
 				heading: 'Getting started',
 				body: [
 					'Install the integration first, then connect the TV one of two ways: through the TV app, with no developer mode, or over ADB, where Home Assistant installs the TV app itself. A TV connected through its app can be given ADB later, and its pairing stays.',
-					'It needs Home Assistant 2025.2 or newer.',
+					'It needs Home Assistant 2026.8 or newer.',
 				],
 				points: [
-					'Open the repository in the Home Assistant Marketplace with Add to Home Assistant, download Raineworks TV and restart Home Assistant.',
-					'Install the TV app on the TV and open it, or turn on network debugging so Home Assistant can install it over ADB.',
-					'Add the TV when it appears under Settings → Devices & services → Discovered.',
+					'Open the repository in the Home Assistant Marketplace with Add to Home Assistant, download Google TV by Raineworks and restart Home Assistant.',
+					'Install the TV app with the Downloader app, from the latest release on GitHub, and open it. Or turn on network debugging, so Home Assistant can install it over ADB.',
+					'Scan the TV app’s Add this TV code, or add Google TV by Raineworks under Settings → Devices & services, which lists the TVs it finds.',
 					'Choose Allow on the TV when it asks to let Home Assistant connect. There’s no code to type.',
 					'With the TV app alone, allow its permissions: pop-ups over other apps, notification access and app detection.',
 				],
@@ -204,7 +204,7 @@ export const projectPages: Record<string, ProjectPage> = {
 				heading: 'What each way gives',
 				body: [
 					'The TV app alone covers notifications, events, text-to-speech, media and dashboards, apps, inputs, volume, playback, now playing and the Activity sensor.',
-					'ADB adds the remote’s keys, turning the TV off and back on from network standby, and which HDMI input is on screen. Over ADB, Home Assistant also keeps the TV app at the integration’s version: update the integration in HACS and the TV follows.',
+					'ADB adds the remote’s keys, turning the TV off and back on from network standby, and which HDMI input is on screen. Over ADB, Home Assistant also keeps the TV app at the integration’s version: update the integration in the Home Assistant Marketplace and the TV follows.',
 				],
 			},
 			{
@@ -313,7 +313,7 @@ export const projectPages: Record<string, ProjectPage> = {
 		highlights: [
 			{
 				title: 'The whole queue',
-				text: 'A speaker’s queue a page at a time, from the playing item or an offset, with each item’s name, artist, album, length, cover and address, where the queue came from, and its shuffle, repeat and Don’t stop the music. The built-in action has only the current and next item.',
+				text: 'A speaker’s queue a page at a time, from the playing item or an offset, with each item’s name, artist, album, length, cover and address, where the queue came from, and its shuffle, repeat and Autoplay. The built-in action can list items too, but doesn’t say where the queue came from.',
 			},
 			{
 				title: 'Queue edits',
@@ -381,15 +381,15 @@ export const projectPages: Record<string, ProjectPage> = {
 			},
 			{
 				title: 'Steady timing',
-				text: 'Capture times come from a running sample count against a single clock anchor, so scheduling jitter never reaches listeners as speed wobble.',
+				text: 'Each block of audio carries the time the hardware captured it, so scheduling jitter never reaches listeners as speed wobble.',
 			},
 			{
 				title: 'Buffered for Wi-Fi',
-				text: 'It streams uncompressed PCM by default, through a two-second PSRAM ring buffer that absorbs Wi-Fi jitter.',
+				text: 'It streams uncompressed PCM through a buffer in PSRAM that absorbs Wi-Fi jitter.',
 			},
 			{
 				title: 'A stable identity',
-				text: 'Its keypair is kept in non-volatile storage, so its client ID survives reboots, and its pairing token shows up once in the log and as a Home Assistant sensor.',
+				text: 'Its keypair is kept in non-volatile storage, so its client ID survives reboots and updates, and its pairing token is a Home Assistant sensor.',
 			},
 		],
 		sections: [
@@ -400,28 +400,27 @@ export const projectPages: Record<string, ProjectPage> = {
 				],
 				points: [
 					'Put your Wi-Fi credentials in ESPHome’s secrets.yaml.',
-					'Copy a1s-sendspin-source.yaml into your ESPHome directory. It pulls the sendspin component from this repository.',
+					'Copy a1s-sendspin-source.yaml into your ESPHome directory. It needs ESPHome 2026.11 or newer, and uses only ESPHome’s own components.',
 					'Compile and flash it from the ESPHome dashboard or the esphome command line.',
-					'Copy the SP:0… pairing token from the log or the Pairing Token entity, and paste it when you pair the source in Music Assistant.',
+					'Copy the SP:0… pairing token from the Pairing Token entity, and paste it when you set the device up in Music Assistant, 2.11 or newer.',
 				],
 			},
 			{
 				heading: 'Autostart and autostop',
 				body: [
-					'With line sensing on, the source tells Music Assistant it can sense a signal. Choose an autostart target player for it in Music Assistant’s Sendspin Source provider settings.',
-					'When the needle drops, the signal goes from absent to present and Music Assistant starts playback on that player or group. When the record ends and the silence outlasts the timeout, 20 seconds by default, it stops the stream.',
+					'With line sensing on, the source tells Music Assistant it can sense a signal. Choose where it plays with Automatically play line-in on, in the device’s settings under Players in Music Assistant.',
+					'When the needle drops, the signal goes from absent to present and Music Assistant starts playback on that player or group. When the record ends, the source reports no signal after 20 seconds of silence, and Music Assistant stops a minute later.',
 				],
 			},
 			{
 				heading: 'Under the hood',
 				body: [
 					'ESPHome’s ES8388 driver sets the ADC to left-justified mode while its I²S component reads Philips I²S, which inverts polarity, loses sign bits and swaps channels. The firmware overrides that register on boot.',
-					'The streaming task is pinned to core 1, away from Wi-Fi and the main ESPHome loop on core 0. The board runs as a source only, since ESPHome’s I²S bus can’t run full duplex.',
+					'It’s a configuration with no code of its own: ESPHome 2026.11 added a Sendspin source, which replaced the component this project used to ship. The board runs as a source only, since ESPHome’s I²S bus can’t run full duplex.',
 				],
 				points: [
-					'Opus encoding is built in, but it’s off by default: on hardware it has run slower than real time and dropped audio, so the shipped config streams PCM.',
-					'Don’t turn on ESPHome’s own API or OTA encryption: it strips the Noise pattern Sendspin needs and breaks its handshake. Sendspin encrypts its own traffic.',
-					'Every push to master publishes a tagged release, so a build can be pinned to a version instead of tracking master.',
+					'The example leaves ESPHome’s own API unencrypted; adding a key hasn’t been tested on the device yet. Sendspin encrypts its own traffic.',
+					'Releases are tagged, so a build can be pinned to a version instead of tracking master.',
 				],
 			},
 		],
@@ -429,17 +428,17 @@ export const projectPages: Record<string, ProjectPage> = {
 	'ma-song-recognition': {
 		overview: [
 			'Song Recognition is a Music Assistant community provider, not a Home Assistant integration. It names the song playing on a turntable or any other live line-in input that has no metadata of its own, and shows its title, artist, album and cover art on every Music Assistant player of that input.',
-			'Every so often it sends a 10-second sample of the input’s audio to a recognition service: Shazam by default, which is free and needs no account, or your own ACRCloud project. It never stores the audio.',
+			'Every so often it sends a 10-second sample of the input’s audio to a recognition service: Shazam by default, which is free and needs no account, or your own ACRCloud or AudD account. It never stores the audio.',
 			'It’s a companion to the ESP32-A1S Sendspin source, the firmware that streams a turntable into Music Assistant: both are about vinyl in Music Assistant. It follows any live source that allows audio analysis.',
 		],
 		highlights: [
 			{
 				title: 'Names what’s playing',
-				text: 'Title, artist, album and cover art show on every Music Assistant player of the input, about 10 seconds into a song.',
+				text: 'Title, artist, album, cover art and the time into the song show on every Music Assistant player of the input, about 10 seconds into a song.',
 			},
 			{
-				title: 'Shazam or ACRCloud',
-				text: 'Shazam is the default, free and with no account, through the unofficial API its app uses. ACRCloud is an official service with a project of your own and a free trial.',
+				title: 'Shazam, ACRCloud or AudD',
+				text: 'Shazam is the default, free and with no account, through the unofficial API its app uses. ACRCloud and AudD are official services, with an account of your own and a free trial.',
 			},
 			{
 				title: 'Listens when it needs to',
@@ -466,7 +465,7 @@ export const projectPages: Record<string, ProjectPage> = {
 				],
 				points: [
 					'As a Music Assistant administrator, enable the community catalog in the Marketplace and install Song Recognition from it.',
-					'Add the provider. Shazam needs nothing more; for ACRCloud, enter your project’s host, access key and access secret.',
+					'Add the provider. Shazam needs nothing more; for ACRCloud, enter your project’s host, access key and access secret, and for AudD, your API token.',
 					'Play your turntable’s source. About 10 seconds into a song, its title shows on the player.',
 				],
 			},
@@ -474,7 +473,7 @@ export const projectPages: Record<string, ProjectPage> = {
 				heading: 'How it works',
 				body: [
 					'Song Recognition is an audio analysis provider. While a live source plays, Music Assistant hands it one second of audio at a time. It mixes them to mono at 16 kHz, keeps the last 10 seconds, and a schedule decides when to send them.',
-					'It shows the title, artist and album the service names, and cover art: Shazam’s own, or for ACRCloud, the cover of the same song found in your own music providers.',
+					'It shows the title, artist and album the service names, and cover art: Shazam’s own, or the one AudD finds on Apple Music or Spotify. When the service gives none, as ACRCloud never does, it’s the cover of the same song in your own music providers.',
 				],
 				points: [
 					'The first sample goes out once 10 seconds of sound have been heard, and the next after a gap between tracks.',
@@ -485,7 +484,7 @@ export const projectPages: Record<string, ProjectPage> = {
 			{
 				heading: 'Good to know',
 				body: [
-					'Shazam has no public API, so the provider uses the one Shazam’s app uses, which can change or stop working without notice, and using it may be against Shazam’s terms. Whether to use it is your decision; ACRCloud is the official alternative.',
+					'Shazam has no public API, so the provider uses the one Shazam’s app uses, which can change or stop working without notice, and using it may be against Shazam’s terms. Whether to use it is your decision; ACRCloud and AudD are the official alternatives.',
 					'A song stays on the player after a side ends, until the next one is recognised or the source stops.',
 				],
 			},
@@ -535,11 +534,11 @@ export const projectPages: Record<string, ProjectPage> = {
 				heading: 'How it works',
 				body: [
 					'It signs in with Firebase Authentication and keeps the long-lived refresh token, so you only log in once. That token is exchanged for a fresh one-hour access token automatically, and Home Assistant asks you to sign in again if it’s ever revoked.',
-					'It polls EverScent’s cloud every 60 seconds by default, and sends power, quick scent and schedule changes through the same API the app uses.',
+					'It polls EverScent’s cloud every 60 seconds, and sends power, quick scent and schedule changes through the same API the app uses.',
 				],
 				points: [
 					'everscent.set_schedule creates a schedule, or updates one when given its ID, for the days and hours you choose.',
-					'everscent.delete_schedule removes one. The IDs both need are attributes on the schedule switches.',
+					'everscent.delete_schedule removes one. A schedule’s ID is an attribute of its switch.',
 				],
 			},
 		],
@@ -553,7 +552,7 @@ export const projectPages: Record<string, ProjectPage> = {
 		highlights: [
 			{
 				title: 'Groups',
-				text: 'Groups with any number of members, and a person can be in several, with their rules adding up.',
+				text: 'Groups with any number of members, and a person can be in several, with their rules adding up. A group can make its members administrators too.',
 			},
 			{
 				title: 'Read, control or deny',
@@ -561,7 +560,7 @@ export const projectPages: Record<string, ProjectPage> = {
 			},
 			{
 				title: 'Dashboards and panels',
-				text: 'Pick which dashboards and sidebar pages a group can open; the rest leave the sidebar, and asking for one directly shows an access denied page.',
+				text: 'Pick which dashboards and sidebar pages a group can open; the rest leave the sidebar, and asking for one directly shows a No access page.',
 			},
 			{
 				title: 'Required two-factor authentication',
@@ -649,7 +648,9 @@ export const projectPages: Record<string, ProjectPage> = {
 		sections: [
 			{
 				heading: 'Getting started',
-				body: ['It needs git, which Home Assistant’s container and Home Assistant OS ship.'],
+				body: [
+					'It needs Home Assistant 2026.11 or newer, and git, which Home Assistant’s container and Home Assistant OS ship.',
+				],
 				points: [
 					'Open the repository in the Home Assistant Marketplace with Add to Home Assistant, download GitOps and restart Home Assistant.',
 					'Add the GitOps integration under Settings → Devices & services, with the repository’s address, its branch and the folder to keep it in.',
@@ -680,7 +681,7 @@ export const projectPages: Record<string, ProjectPage> = {
 		overview: [
 			'This is the site you’re reading: who I am, what I’m building, and the projects behind it. It’s open source under the MIT License, and you can read it in a terminal too, with ssh raineworks.com.',
 			'It’s a Bun workspace. A Hono server compiles to one standalone binary with the site embedded, serving a React 19 front end built on shadcn/ui and ui-sdk.',
-			'The projects on it are the repositories I tag raineworks on GitHub, with their stars, which the server asks GitHub for every ten minutes.',
+			'The projects on it are the repositories I tag raineworks on GitHub, with their stars, which the server asks GitHub for every ten minutes. Their documentation is rendered here from each repository’s docs folder.',
 		],
 		highlights: [
 			{
@@ -718,6 +719,9 @@ export const projectPages: Record<string, ProjectPage> = {
 					'server: the Hono server, its API and every zone, compiled into one binary.',
 					'ui: the design system, with shadcn components, the site’s blocks and prerendering.',
 					'web-marketing: the site itself, and the content every page says.',
+					'web-admin: where I read messages and schedule the site’s announcements, behind single sign-on.',
+					'database: PostgreSQL, with its migrations and every query.',
+					'api: the typed client the web apps and the SSH app call the server with.',
 					'ssh: the site as an OpenTUI terminal UI over an SSH server.',
 					'tools: the shared toolbox for zones, the frontend build, env, versions, releases and licence notices.',
 				],
@@ -736,10 +740,10 @@ export const projectPages: Record<string, ProjectPage> = {
 			},
 			{
 				heading: 'Getting started',
-				body: ['You need Bun 1.4.4.'],
+				body: ['You need Bun 1.4.4, and Docker for the local PostgreSQL.'],
 				points: [
 					'Run bun install.',
-					'Run bun run dev:init to create each package’s .env.local and the SSH dev host key.',
+					'Run bun run dev:init to create each package’s .env.local and the SSH dev host key, and to start and migrate the local database.',
 					'Run bun run dev to start every zone in watch mode, the server on port 3032 and the SSH app on port 2222.',
 				],
 			},
@@ -754,7 +758,7 @@ export const projectPages: Record<string, ProjectPage> = {
 		highlights: [
 			{
 				title: 'Two profiles',
-				text: 'Desktop adds Zed with AI turned off, Ghostty and the JetBrainsMono Nerd Font; server keeps to the command line.',
+				text: 'Desktop adds Zed with AI turned off, Ghostty, the Herdr app and the JetBrainsMono Nerd Font; server keeps to the command line.',
 			},
 			{
 				title: 'The everyday tools',
@@ -762,7 +766,7 @@ export const projectPages: Record<string, ProjectPage> = {
 			},
 			{
 				title: 'Containers',
-				text: 'Docker with lazydocker, kubectl, k9s and kubectx; on macOS, Docker runs in a Colima VM instead of Docker Desktop.',
+				text: 'Kiri, a small engine that speaks the Docker API, so docker and Compose work as usual, with lazydocker, kubectl, k9s and kubectx.',
 			},
 			{
 				title: 'Git from your GitHub account',
@@ -791,8 +795,8 @@ export const projectPages: Record<string, ProjectPage> = {
 			{
 				heading: 'What it sets up',
 				body: [
-					'On macOS everything comes from Homebrew, and Colima runs as a Homebrew service, so Docker is there after every login. On Linux, packages come from apt, Docker Engine from get.docker.com, and the rest from each tool’s official installer or GitHub releases.',
-					'Both profiles also get gh, Claude Code, herdr and NetBird, which is the GUI app on desktop and the CLI on servers. On Linux, Docker works in the new shell without logging out and back in.',
+					'On macOS most of it comes from Homebrew, and Kiri runs containers in a small Linux VM that starts at login. On Linux, packages come from apt, Kiri runs on the machine’s own kernel, and the rest comes from each tool’s official installer or GitHub releases. Node, Bun, Rust and Python come the same way on both.',
+					'Both profiles also get gh, Claude Code, herdr and NetBird, which is the GUI app on desktop and the CLI on servers. On Linux, docker works in the new shell without logging out and back in.',
 				],
 			},
 			{
@@ -818,7 +822,7 @@ export const projectPages: Record<string, ProjectPage> = {
 	'devcontainer-features': {
 		overview: [
 			'These are small, dependable Dev Container Features for Bun, Deno and Node.js. Add one to a devcontainer.json and the runtime is installed when the container is built.',
-			'The Node.js feature is a smaller alternative to the official one: a checksum-verified install without nvm, with pnpm, Yarn and Bun as options.',
+			'The Node.js feature is a smaller alternative to the official one: an install without nvm, with pnpm, Yarn and Bun as options. All three check what they download against its published checksum.',
 			'Each feature is versioned on its own, and its :1 tag follows its major version, so you get compatible updates without breaking changes.',
 		],
 		highlights: [
@@ -848,7 +852,7 @@ export const projectPages: Record<string, ProjectPage> = {
 				heading: 'Getting started',
 				body: [
 					'Add one or more features to your devcontainer.json by their references. Leave the version out, or set it to latest, to get the newest release.',
-					'Each one needs a Debian or Ubuntu based image; Node.js also needs x86_64 or arm64.',
+					'Each one needs a Debian or Ubuntu based image, on x86_64 or arm64.',
 				],
 				points: [
 					'ghcr.io/raine-works/devcontainer-features/bun:1',
@@ -869,7 +873,7 @@ export const projectPages: Record<string, ProjectPage> = {
 			{
 				heading: 'Releasing',
 				body: [
-					'A feature is released by bumping its version and merging to master. The release workflow publishes only the features whose version isn’t in GHCR yet, and opens a pull request with their regenerated docs.',
+					'A feature is released by bumping its version and merging to master. The release workflow publishes only the features whose version isn’t in GHCR yet, makes a GitHub release for each, and opens a pull request with their regenerated docs.',
 					'It uses GitHub Actions’ built-in token, so no secrets are needed.',
 				],
 			},
