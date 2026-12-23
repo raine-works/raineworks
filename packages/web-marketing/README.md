@@ -12,7 +12,7 @@ mostly on a phone. How zones work: [docs/frontend.md](../../docs/frontend.md).
 | Docs | `/projects/<slug>/docs[/<page>]` | A project's documentation, rendered from its repository's docs folder (projects in `@raineworks/tools/docs`): navigation, on this page, a link to the source |
 | Articles | `/articles` | Raine's articles on X, each opening it there, and the RSS feed (`/feed.xml`); only on with the server's `X_BEARER_TOKEN` |
 | Hobbies | `/hobbies` | Each hobby with its icon |
-| Contact | `/contact` | Email, GitHub, LinkedIn, X, Buy Me a Coffee |
+| Contact | `/contact` | Email, GitHub, LinkedIn and X, and the contact form (`POST /api/contact`) |
 
 What the pages say lives in `src/content/profile.ts`. Copy still marked `TODO(raine)` is kept off the pages.
 

@@ -17,7 +17,7 @@ A Bun workspace (`packages/*`), every package `@raineworks/<name>`, every depend
 | `@raineworks/ui` | The design system: tokens, shadcn components, blocks, the zone root (`mountZone`), About | `api`, `tools` |
 | `@raineworks/web-marketing` | The `marketing` zone: the site itself, served at `/`; exports `content/profile`, what every page (and the SSH app) says | `api`, `ui`, `tools` |
 | `@raineworks/web-admin` | The `admin` zone: the back office, served at `/admin` ([admin.md](admin.md)) | `api`, `ui`, `tools`, (types of) `server` |
-| `@raineworks/ssh` | `ssh raineworks.com`: the site as an OpenTUI terminal UI over an `ssh2` server, its own image ([README](../packages/ssh/README.md)) | `web-marketing` |
+| `@raineworks/ssh` | `ssh raineworks.com`: the site as an OpenTUI terminal UI over an `ssh2` server, its own image ([README](../packages/ssh/README.md)) | `api`, `tools`, `web-marketing` |
 | `@raineworks/tools` | The shared toolbox: zones, the frontend build, env, HTTP, versions, releases, notices, prototypes | — |
 | `@raineworks/tsconfig` | The TypeScript configs every package extends | — |
 
@@ -33,7 +33,7 @@ The registry is `@raineworks/tools/zones`, shared by the server (routing), the b
 
 | Zone | Package | Path | What |
 | --- | --- | --- | --- |
-| `marketing` | `@raineworks/web-marketing` | `/` | Raine Petersen's site: home, work, projects, hobbies, contact |
+| `marketing` | `@raineworks/web-marketing` | `/` | Raine Petersen's site: home, work, projects (each with its page and docs), articles, hobbies, contact |
 | `admin` | `@raineworks/web-admin` | `/admin` | The back office: messages, announcements, activity, status ([admin.md](admin.md)) |
 
 A zone under a path of its own is at that path with a slash (`/admin/`), where TanStack Router matches its home; the
@@ -97,7 +97,8 @@ Every zone shares the origin, so they share cookies and `localStorage` (the them
 - **Pages the build can't list:** a `PageShell` (`app.ts`) serves every page under a prerendered one the same file: a
   project's documentation pages (`/projects/<slug>/docs/<page>`) come from its repository, so each gets the prerendered
   docs page, which hydrates as the page asked for and loads it. Only a name a docs page can have gets it (any other
-  path is the 404), and its canonical link and `og:url` are its own address, not the index's.
+  path is the 404), and its canonical link and `og:url` are its own address, not the index's. Admin's messages
+  (`/admin/messages/<id>`) are served the prerendered messages page the same way.
 - **Build stamp:** each page gets `<meta name="raineworks-build">` (the hash of its zone's `index.html`, which changes
   whenever any of the zone's files does). Pages compare it with `GET /api/build` to notice a new release under them
   ([frontend.md](frontend.md#versions-and-updates)).
@@ -112,7 +113,7 @@ Two services, each in its own distroless image: the server (`packages/server/Doc
 binary; and the SSH app (`packages/ssh/Dockerfile`), a bundle run on Bun's distroless image with OpenTUI's native
 library beside it ([its README](../packages/ssh/README.md#the-build-and-its-licences)). [development.md](development.md#deployment) has where they run.
 
-`bun run build` builds every zone (minified, precompressed, with `build.json` and `notices.json`), copies each
+`bun run build` in `packages/server` builds every zone (minified, precompressed, with `build.json` and `notices.json`), copies each
 `dist/` to `packages/server/dist/web/<zone>`, and compiles `src/main.ts` into `packages/server/dist/server` with `web/`
 embedded. The Dockerfile does the same in a `oven/bun:1.4.4` stage and copies only the binary into
 `gcr.io/distroless/base-debian13:nonroot`: no shell, no package manager, nothing else to copy. Its `VERSION` and `GIT_SHA` build

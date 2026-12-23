@@ -7,7 +7,7 @@ light and dark), the site's blocks, the zones' runtime and About. How the zones 
 | Import | What |
 | --- | --- |
 | `@raineworks/ui/globals.css` | Tailwind v4 theme: tokens light and dark, the accent gradient and its utilities, Geist fonts, the `ui-sdk` layer, prose for rendered Markdown. Import once per zone. |
-| `@raineworks/ui/components/*` | shadcn/ui primitives (alert, badge, button, card, dialog, input, separator, skeleton, sonner, spinner, tabs, tooltip) |
+| `@raineworks/ui/components/*` | shadcn/ui primitives (alert, badge, button, card, dialog, input, label, separator, skeleton, sonner, spinner, tabs, textarea, tooltip) |
 | `@raineworks/ui/blocks/*` | `brand` (`AppLogo`, `AppMark`), `page` (`Page`, `useDocumentTitle`), `theme-toggle` (ui-sdk Menu), `query-state` (`QueryState`, `ErrorState`), `release-notes` (About; `VersionLabel`, `openReleaseNotes`), `notices` (`Legal`), `route-error` (`RouteError`), `full-page` (`NotFoundPage`), `announcement` (the site's notice bar, and admin's preview of it) |
 | `@raineworks/ui/app/root` | `mountZone(router)`: theme, modal history, the focus-following favicon, the agent bridge, providers (TanStack Query, tooltips, toasts, About), hydrating a prerendered page; `RouterContext` |
 | `@raineworks/ui/app/prerender` | `prerenderZone(router)`: every page rendered at build time with its head (a route with parameters lists its pages in `staticData.pages`), and the 404 |

@@ -6,8 +6,8 @@ Centralized TypeScript base configurations shared by every package in the monore
 
 | File | Extends | Used by |
 | --- | --- | --- |
-| `base.json` | — | Bun packages: `server`, `tools` (and the root `tsconfig.json`, and `scripts`) |
-| `react-library.json` | `base` | React libraries: `ui`. Adds the DOM libs, `jsx: react-jsx`, `resolveJsonModule`, `isolatedModules`. |
+| `base.json` | — | Bun packages: `server`, `database`, `tools` (and the root `tsconfig.json`, and `scripts`) |
+| `react-library.json` | `base` | React libraries: `ui`, `api`, and `ssh` (with OpenTUI's `jsxImportSource`). Adds the DOM libs, `jsx: react-jsx`, `resolveJsonModule`, `isolatedModules`. |
 | `react-app.json` | `react-library` | The web zones (`web-*`). |
 
 ## Usage
@@ -27,6 +27,7 @@ In a package's `tsconfig.json`:
 ## What `base.json` sets
 
 - `strict: true`, `forceConsistentCasingInFileNames: true`, `skipLibCheck: true`
+- `noUncheckedIndexedAccess`, `noImplicitOverride`
 - `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`: the lint `bun check` does. An unused import,
   variable or parameter is an error, in every package (there's no separate linter: `bun fmt` formats)
 - `module`/`target`/`lib`: `ESNext` with `moduleResolution: "bundler"` and `moduleDetection: "force"`: matches Bun's runtime resolution

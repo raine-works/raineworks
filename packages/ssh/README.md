@@ -14,6 +14,7 @@ zone: the server doesn't serve it and it has no `index.html`.
 | `src/server/` | `ssh2` server (`index.ts`), limits (`limits.ts`), TTY streams over the channel (`terminal.ts`), messages (`messages.ts`), projects (`projects.ts`) |
 | `src/lib/env.ts` | Its settings, Zod-validated (`.env.example` lists them) |
 | `scripts/build.ts` | `bun run build` → `dist/` (below) |
+| `scripts/dev-host-key.ts` | Makes the development host key, when there's none (below) |
 | `Dockerfile` | Bun's distroless image, non-root (uid 65532), no shell |
 
 Content comes from `@raineworks/web-marketing/content/profile`, the module the website renders: edit it there, never
@@ -44,7 +45,7 @@ bytes, so about one key in 256 it makes is malformed.
 `bun run build` makes `dist/`: `main.js` (the app, bundled for `target: 'bun'`, minified with `keepNames`: without
 names it crashes on disconnect, since `ssh2` checks `channel.constructor.name === 'Session'`); `opentui/@opentui/core-<platform>/`,
 OpenTUI's native library for the platform it's built on; and `licenses/`, the licence of every package it ships.
-`react-devtools-core` and `cpu-features` are stubbed out on purpose.
+`react-devtools-core`, `ws` and `cpu-features` are stubbed out on purpose.
 
 OpenTUI's native library is MIT and, for the decode-only FFmpeg it statically links, LGPL-2.1-or-later. That's why
 this isn't a compiled binary: the library stays a separate file anyone can replace (OpenTUI loads it from

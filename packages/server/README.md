@@ -9,7 +9,7 @@ standalone binary with every zone embedded, run from a distroless image. How it 
 | `src/main.ts` | Process entry (and the binary's): `Bun.serve`, graceful shutdown |
 | `src/app.ts` | `createApp()`: headers, `/api`, the zones; `AppType` for `@raineworks/api`. Its module comment lists every route |
 | `src/index.ts` | The public entry: `createApp`, `AppType` (zones `import type` only) |
-| `src/lib/env.ts` | Settings, parsed with Zod (`.env.example`): `PORT`, `HOST`, `WEB_DIST`, `SHUTDOWN_DRAIN_MS`, `X_BEARER_TOKEN`, the database's, admin's and SAML's ([docs/admin.md](../../docs/admin.md#deploying)) |
+| `src/lib/env.ts` | Settings, parsed with Zod (`.env.example`): `PORT`, `HOST`, `WEB_DIST`, `SHUTDOWN_DRAIN_MS`, `X_BEARER_TOKEN` (Raine's articles; off without it), the database's, admin's and SAML's ([docs/admin.md](../../docs/admin.md#deploying)) |
 | `src/lib/spa.ts` | Serves the zones: embedded or from disk, each prerendered page at its path and the 404 page with its status (deep links fall back to `index.html`; a page that's off is the 404), precompression, ETags, the build stamp; `zoneBuild` |
 | `src/lib/shutdown.ts` | SIGTERM: `/readyz` fails for the drain, then the server stops and requests finish |
 | `src/routers/health.ts` | `/healthz`, `/readyz` |

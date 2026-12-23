@@ -29,10 +29,11 @@ for good or until a last day.
 - **Its times are wall-clock ones** in the writer's time zone, stored as such (`timestamp`, with the zone beside it):
   "Mondays at 9:00" stays at 9:00 when the clocks change. One on the 31st shows on a shorter month's last day.
 - **One shows at a time:** the one that came on last. A scheduled one takes over from a standing one, which comes back
-  when it's done.
+  when it's done; until then admin's list says it's **Behind another**.
 - **Nothing runs on a timer.** `GET /api/announcement` works out which one is on from the schedules each time it's
-  asked (`lib/announcements`, `@raineworks/tools/announcement-schedule`), keeping the rows 30 seconds, so one comes on
-  and off to the second for a page loaded then. A page left open asks again when its announcement ends.
+  asked (`lib/announcements`, `@raineworks/tools/announcement-schedule`), keeping the rows 30 seconds. Browsers and
+  caches may keep the answer 30 seconds too, but never past the announcement's end: one comes off on time, and can come
+  on up to 30 seconds late for someone who just asked. A page left open asks again when its announcement ends.
 - **Dismissing** remembers one showing: a repeating one shows again the next time, and so does one whose words change.
   Moving when it ends doesn't show it again.
 - **One that's over stays in the list** until it's deleted: change its times to use it again.
@@ -104,6 +105,7 @@ Dokploy, create a PostgreSQL service for it; its user is the database's owner.
 | --- | --- |
 | `DATABASE_URL` | The database, as the server's own login (below). **Required** |
 | `DATABASE_MIGRATE_URL` | The same database as its owner: pending migrations are applied as the server starts |
+| `PGMAX_POOL` | The most connections the server opens to the database: 10 (the default), up to 100 |
 | `PUBLIC_URL` | `https://raineworks.com` (the default): SAML's addresses, and the origin changes must come from |
 | `TRUST_PROXY_HEADERS` | `true` behind Dokploy's Traefik (the client's address is the last `X-Forwarded-For` hop), or `cloudflare` behind Cloudflare. Only when that proxy is the only way in |
 | `SAML_IDP_SSO_URL`, `SAML_IDP_ENTITY_ID`, `SAML_IDP_CERT` | From Google (above): all three, or none |

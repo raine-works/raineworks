@@ -9,8 +9,8 @@
  * bun run release tag <version>   tags HEAD v<version> (annotated)
  * ```
  *
- * Only ever run as a process's entry point (CI, the Release note workflow, by hand), so Bun's coverage can't count
- * it: `release.test.ts` runs it in a throwaway repository, and the package's `bunfig.toml` excludes this file by name.
+ * Only ever run as a process's entry point (CI, the Release note workflow, by hand):
+ * `release.test.ts` runs it in a throwaway repository.
  *
  * @module release-cli
  */

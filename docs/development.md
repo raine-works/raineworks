@@ -26,7 +26,7 @@ Run at the root.
 | `bun run migrate` | Migrates the development database (`up`, the default; `down`; `status`): [database.md](database.md#migrations) |
 | `bun run dev:kill` | Stops this repo's dev processes (matched by working directory; another project's server on the port is reported, never killed). `--dry-run` lists them. |
 | `bun run build:web` | Builds every zone into `packages/web-*/dist` (minified, precompressed, stamped) |
-| `bun run build` | `build:web`, then the standalone server binary, `packages/server/dist/server` |
+| `bun run build` | `build:web`, then the standalone server binary, `packages/server/dist/server`; and the SSH app's bundle, `packages/ssh/dist/main.js` |
 | `bun run start` | The server from source (`NODE_ENV` unset is production) |
 | `bun run format` / `lint` | `bun fmt` / `bun fmt --check` (Prettier's options, imports and Tailwind classes sorted: `bunfig.toml`) |
 | `bun run typecheck` | `bun check -b`: every package, through the root `tsconfig.json`'s references |

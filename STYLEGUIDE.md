@@ -53,15 +53,15 @@ covers the things a formatter can't. When in doubt, match the surrounding file.
 
 | Thing | Convention | Example |
 | --- | --- | --- |
-| Files | kebab-case | `rate-limit.ts`, `queues-table.tsx` |
+| Files | kebab-case | `rate-limit.ts`, `theme-toggle.tsx` |
 | Tests | next to the subject | `rate-limit.test.ts` |
-| Functions, variables | camelCase, verb-first for actions | `recordActivity`, `enforceRateLimit` |
-| Types, classes | PascalCase | `QueueHealth`, `TransactionAbortedError` |
+| Functions, variables | camelCase, verb-first for actions | `recordActivity`, `startSession` |
+| Types, classes | PascalCase | `PublicAnnouncement`, `ApiError` |
 | Module-level constants | SCREAMING_SNAKE | `ZONES`, `GRACE_MS` |
-| Durations | a `Temporal.DurationLike` (`{ minutes: 5 }`); a number only where an API takes one, its unit suffixed | `ttl`, `window`; `pollIntervalMs`, `idleTimeout` (seconds, documented) |
+| Durations | a number, its unit suffixed | `PROJECTS_TTL_MS`, `windowMs` |
 | Hono routers | `<name>Router` | `buildRouter` |
 | Error codes | snake_case strings | `invalid_request`, `rate_limited` |
-| Log/cache/rate-limit keys | `namespace:subject` / dotted | `ratelimit:<namespace>:<subject>`, `widget.retire` |
+| Rate-limit keys; activity's actions | `namespace:name:subject`; dotted | `rate:contact:<address>`; `message.archive` |
 
 ## Comments & docs
 
@@ -70,7 +70,8 @@ covers the things a formatter can't. When in doubt, match the surrounding file.
 - Document exported functions with one-line JSDoc focused on *why* and *contract* (what `null` means, what throws, what's atomic),
   not a restatement of the signature.
 - Inline comments explain non-obvious decisions ("Read before the handler runs: the clone tees the stream…"). Don't narrate the code.
-- Security-relevant reasoning belongs in the code comment **and** in [docs/architecture.md](docs/architecture.md#security).
+- Security-relevant reasoning belongs in the code comment **and** in the doc for that area
+  ([docs/admin.md](docs/admin.md#signing-in), [docs/database.md](docs/database.md#roles)).
 
 ## Errors & results
 
@@ -101,6 +102,11 @@ almost does. Don't hand-roll a parallel helper in another package.
 | `calver` | `isVersion`, `compareVersions`, `nextVersion`: `YEAR.MONTH.N` versions (pure, for pages) | comparing version strings by hand |
 | `version` | `latestVersion`, `buildInfo`, `RELEASE_NOTES_DIR`: the version and commit being built (build-time only) | reading release notes or git in each build script |
 | `notices` | `collectNotices`, `ALLOWED_LICENSES`, `LICENSE_OVERRIDES`: the packages a zone ships and their licences (`dist/notices.json`, build-time only); only permissive ones (and the fonts' OFL) build | listing dependencies or licences by hand |
+| `images` | `plan`, `imageSuffix`: what each service's image is built from (`bun run images plan`) | deciding by hand what a change releases |
+| `contact` | `contactSchema`, `contactErrors`, `CONTACT_LIMITS`: the contact form's rules, for the server, the site and the SSH app | validating a message again |
+| `announcement`, `announcement-schedule` | `scheduledAnnouncementSchema`, `showingAt`, `upcomingShowings`: what an announcement may say, and when it shows | date arithmetic across time zones by hand |
+| `docs` | `DOCS_SOURCES`, `docsPath`, `isDocsPage`: the projects whose documentation the site shows, and where | hard-coded docs paths and repository links |
+| `projects` | `featuredProjects`: the projects shown first | ordering them again |
 | `release` | `upcomingVersion`, `releaseText`: `bun run release` (next version, notes, tags) | writing release text or tags by hand |
 | `http`, `build`, `cli` | MIME types, compression, asset headers, `buildFrontend` (`Bun.build`), CLI colours | re-implementing them per package |
 
@@ -109,7 +115,7 @@ Fine as they are:
 
 ## Tests
 
-- `bun:test` (`describe` / `test` / `expect`). Name tests as behaviour statements: `test('a kind it has no handler for is dead-lettered at once, never retried')`.
+- `bun:test` (`describe` / `test` / `expect`). Name tests as behaviour statements: `test('refuses a body over the limit before reading it')`.
 - Test through the public surface: HTTP via `createApp().request(…)` for routes (`packages/server/src/app.test.ts`).
 
 ## Frontend

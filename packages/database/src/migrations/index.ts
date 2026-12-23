@@ -5,7 +5,7 @@
 /**
  * Every migration, in the order they apply, as text: imported rather than read from disk, so whatever bundles them
  * (the server's standalone binary) carries them. A new migration is a new `NNNN_name.sql` here and in this list
- * (`migrations.test.ts` fails on a file that isn't listed, or out of order).
+ * (`migrator.test.ts` fails on a file that isn't listed, or out of order).
  *
  * @module migrations/index
  */

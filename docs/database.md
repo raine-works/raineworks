@@ -98,7 +98,7 @@ The server connects as a login of its own, granted the `raineworks_server` role 
 | --- | --- |
 | `contact_messages` | read, add, delete; change only `status` |
 | `admin_sessions` | read, add, delete; change only `last_seen_at` |
-| `announcements` | read, add, delete; change anything but its id and `created_at` |
+| `announcements` | read, add, delete; change anything but its id, `created_at` and `updated_at` (its trigger keeps that) |
 | `site_settings` | read, add, change, delete |
 | `core.activity` | read and add, never change |
 | `core.cache` | everything |

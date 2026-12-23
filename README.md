@@ -62,7 +62,7 @@ bun run dev         # every package's dev server at once: the zones in watch mod
 | Command | What |
 | --- | --- |
 | `bun run dev` / `dev:kill` | Develop / stop this repo's dev processes |
-| `bun run build` | Every zone, the server binary (`packages/server/dist/server`) and the SSH one (`packages/ssh/dist/ssh-server`) |
+| `bun run build` | Every zone, the server binary (`packages/server/dist/server`) and the SSH app (a bundle, `packages/ssh/dist/main.js`) |
 | `bun run format` / `lint` / `typecheck` / `test` | `bun fmt`, `bun fmt --check`, `bun check -b`, every package's tests |
 | `bun run release` | Start the next release's note |
 
