@@ -75,7 +75,7 @@ jobs:
     # `unnoted` is skipped when run by hand.
     if: >-
       always() && (github.event_name == 'workflow_dispatch' || needs.unnoted.outputs.write == 'true')
-    uses: raine-works/agents/.github/workflows/release-note.yml@badd021c7a24f73f3b119255d3028abfd3863e2d # raine-works/agents master
+    uses: raine-works/agents/.github/workflows/release-note.yml@6294155c731d1fe27ad1f7f163fa350b1ddd6aa2 # raine-works/agents master
     secrets: inherit
     with:
       name: raineworks
