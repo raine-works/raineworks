@@ -10,7 +10,7 @@ ssh raineworks.com
 [![CI](https://github.com/raine-works/raineworks/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/raine-works/raineworks/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/raine-works/raineworks?label=release&color=0a0a0a)](https://github.com/raine-works/raineworks/releases/latest)
 [![MIT License](https://img.shields.io/github/license/raine-works/raineworks?color=0a0a0a)](LICENSE)
-![Bun 1.4.4](https://img.shields.io/badge/Bun-1.4.4-0a0a0a?logo=bun&logoColor=white)
+![Bun 1.4.5](https://img.shields.io/badge/Bun-1.4.5-0a0a0a?logo=bun&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-0a0a0a?logo=react&logoColor=white)
 ![TypeScript, strict](https://img.shields.io/badge/TypeScript-strict-0a0a0a?logo=typescript&logoColor=white)
 
@@ -49,7 +49,7 @@ The logo, the favicons, the social images and the app stores' images, in every c
 
 ## Getting started
 
-Bun 1.4.4 (`.bun-version`) and Docker (for the local PostgreSQL), then:
+Bun 1.4.5 (`.bun-version`) and Docker (for the local PostgreSQL), then:
 
 ```bash
 bun install

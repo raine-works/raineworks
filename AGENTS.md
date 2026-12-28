@@ -27,12 +27,12 @@ changing anything.
 
 ## Stack: don't reintroduce what was removed
 
-Bun 1.4.4 (runtime, package manager, test runner, bundler, formatter, type checker) · Hono + Zod · React 19 + React
+Bun 1.4.5 (runtime, package manager, test runner, bundler, formatter, type checker) · Hono + Zod · React 19 + React
 Compiler · TanStack Router + Query · Tailwind v4 + shadcn/ui + ui-sdk · TypeScript strict, checked by `bun check` ·
 formatted by `bun fmt`.
 
 - **Do not** add Vite, a dev server framework or Babel. `bun fmt` also sorts imports and Tailwind classes.
-- **Bun is pinned to 1.4.4**: `.bun-version`, `packageManager` and `engines` in `package.json`, `oven/bun:1.4.4` in
+- **Bun is pinned to 1.4.5**: `.bun-version`, `packageManager` and `engines` in `package.json`, `oven/bun:1.4.5` in
   `packages/server/Dockerfile` and `packages/ssh/Dockerfile` (its `-distroless` image too), and CI (`bun-version-file`). Move them together.
 - Workspace scripts fan out with `bun run --filter`.
 - A new dependency is a release at least two weeks old, added to the root catalog (`workspaces.catalog`, or

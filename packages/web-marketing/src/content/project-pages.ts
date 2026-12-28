@@ -740,7 +740,7 @@ export const projectPages: Record<string, ProjectPage> = {
 			},
 			{
 				heading: 'Getting started',
-				body: ['You need Bun 1.4.4, and Docker for the local PostgreSQL.'],
+				body: ['You need Bun 1.4.5, and Docker for the local PostgreSQL.'],
 				points: [
 					'Run bun install.',
 					'Run bun run dev:init to create each package’s .env.local and the SSH dev host key, and to start and migrate the local database.',
