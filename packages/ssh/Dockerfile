@@ -13,7 +13,7 @@
 # CI builds it (release-images.yml) once per set of inputs (`bun run images plan`) and tags it at release.
 
 # Pinned by digest like the runtime below; moved by hand with Bun (package.json packageManager).
-FROM oven/bun:1.4.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS base
+FROM oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS base
 WORKDIR /workspace
 
 # Only the packages' manifests: the install below is cached on them and the lockfile, so a change to any source
@@ -36,7 +36,7 @@ RUN bun run --filter @raineworks/ssh build
 
 # Bun's own distroless image (the app runs on Bun: OpenTUI's native library is a separate file, below), pinned by
 # digest so a rebuild never picks up a different image unseen.
-FROM oven/bun:1.4.4-distroless@sha256:153a951ae40106e125898103e6e990ee0f38e6aee7f561029e26cf9fbed23470 AS runner
+FROM oven/bun:1.4.5-distroless@sha256:3a210956422ad81cf7532e1fc1f2eb9275d6ef4c2337a9d25d530f798e80726a AS runner
 
 ARG VERSION
 ARG GIT_SHA=""

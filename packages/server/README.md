@@ -40,7 +40,7 @@ standalone binary with every zone embedded, run from a distroless image. How it 
 | `src/lib/openapi.ts` | The OpenAPI document (`GET /api/openapi.json`): `jsonResponse`, `errorResponse`, `invalidRequest` for each route's `describeRoute`; tagging; the version |
 | `scripts/openapi.ts` | `bun run openapi [--out api.json]`: the same document, from the routes alone |
 | `scripts/build.ts` | `bun run build`: every zone, then `dist/server` with them embedded (`--skip-web` reuses the zones' builds) |
-| `Dockerfile` | The image: built on `oven/bun:1.4.4`, run on distroless; `VERSION` / `GIT_SHA` build args stamp it |
+| `Dockerfile` | The image: built on `oven/bun:1.4.5`, run on distroless; `VERSION` / `GIT_SHA` build args stamp it |
 
 ```bash
 bun run dev           # NODE_ENV=development, watching src/ (the root's `bun run dev` builds the zones too)

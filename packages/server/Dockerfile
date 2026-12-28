@@ -8,7 +8,7 @@
 # CI builds it (release-images.yml) once per set of inputs (`bun run images plan`) and tags it at release.
 
 # Pinned by digest like the runtime below; moved by hand with Bun (package.json packageManager).
-FROM oven/bun:1.4.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS base
+FROM oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS base
 WORKDIR /workspace
 
 # Only the packages' manifests: the install below is cached on them and the lockfile, so a change to any source
