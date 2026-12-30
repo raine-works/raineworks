@@ -53,7 +53,7 @@
 		},
 		"catalogs": {
 			"dev": {
-				"@types/bun": "1.4.5",
+				"@types/bun": "1.5.0",
 				"@types/react": "19.3.4",
 				"@types/react-dom": "19.3.0",
 				"@types/ssh2": "1.15.6",
@@ -69,10 +69,10 @@
 		"@types/bun": "catalog:dev"
 	},
 	"engines": {
-		"bun": "1.4.5"
+		"bun": "1.5.0"
 	},
 	"overrides": {
-		"bun": "1.4.5"
+		"bun": "1.5.0"
 	},
-	"packageManager": "bun@1.4.5"
+	"packageManager": "bun@1.5.0"
 }

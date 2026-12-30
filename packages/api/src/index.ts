@@ -14,6 +14,9 @@ import { hc } from 'hono/client';
 
 export type { AppType, DocsPage, Project };
 
+/** What a response's untyped JSON (an activity entry's `metadata`) is: named here so a client can export types with it. */
+export type { JSONValue } from 'hono/utils/types';
+
 const REQUEST_TIMEOUT_MS = 60_000;
 
 /** Where the client sends requests, with what `fetch`, and how long each may take. */
