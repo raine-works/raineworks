@@ -6,7 +6,7 @@ Running, testing, releasing and deploying. Rules are in [AGENTS.md](../AGENTS.md
 
 ## Setup
 
-Bun 1.4.5 (`.bun-version`; `bun upgrade --version 1.4.5` or your version manager) and Docker (the local PostgreSQL,
+Bun 1.5.0 (`.bun-version`; `bun upgrade --version 1.5.0` or your version manager) and Docker (the local PostgreSQL,
 `.docker/compose.yaml`), then:
 
 ```bash

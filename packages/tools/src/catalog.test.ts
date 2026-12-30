@@ -28,4 +28,15 @@ describe('dependency versions', () => {
 		const loose = entries.filter(([, version]) => !/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version));
 		expect(loose).toEqual([]);
 	});
+
+	test('a package that asks for a Bun of its own gets this one', async () => {
+		// bun-plugin-tailwind's peer range takes any Bun: without the override the lockfile kept an old, vulnerable one.
+		const root = (await Bun.file(join(ROOT, 'package.json')).json()) as {
+			packageManager: string;
+			overrides?: Record<string, string>;
+		};
+		const bun = root.packageManager.replace('bun@', '');
+		expect(root.overrides?.bun).toBe(bun);
+		expect(await Bun.file(join(ROOT, 'bun.lock')).text()).toContain(`"bun": ["bun@${bun}"`);
+	});
 });

@@ -115,6 +115,6 @@ library beside it ([its README](../packages/ssh/README.md#the-build-and-its-lice
 
 `bun run build` in `packages/server` builds every zone (minified, precompressed, with `build.json` and `notices.json`), copies each
 `dist/` to `packages/server/dist/web/<zone>`, and compiles `src/main.ts` into `packages/server/dist/server` with `web/`
-embedded. The Dockerfile does the same in a `oven/bun:1.4.5` stage and copies only the binary into
+embedded. The Dockerfile does the same in a `oven/bun:1.5.0` stage and copies only the binary into
 `gcr.io/distroless/base-debian13:nonroot`: no shell, no package manager, nothing else to copy. Its `VERSION` and `GIT_SHA` build
 arguments stamp the release (an image has no `.git`).
