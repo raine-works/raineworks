@@ -32,8 +32,8 @@ Compiler · TanStack Router + Query · Tailwind v4 + shadcn/ui + ui-sdk · TypeS
 formatted by `bun fmt`.
 
 - **Do not** add Vite, a dev server framework or Babel. `bun fmt` also sorts imports and Tailwind classes.
-- **Bun is pinned to 1.4.5**: `.bun-version`, `packageManager` and `engines` in `package.json`, `oven/bun:1.4.5` in
-  `packages/server/Dockerfile` and `packages/ssh/Dockerfile` (its `-distroless` image too), and CI (`bun-version-file`). Move them together.
+- **Bun is pinned to 1.4.5**: `.bun-version`, `packageManager`, `engines` and `overrides` in `package.json`,
+  `oven/bun:1.4.5` in `packages/server/Dockerfile` and `packages/ssh/Dockerfile` (its `-distroless` image too), and CI (`bun-version-file`). Move them together.
 - Workspace scripts fan out with `bun run --filter`.
 - A new dependency is a release at least two weeks old, added to the root catalog (`workspaces.catalog`, or
   `catalogs.dev` for build and type tools) and referenced as `catalog:` / `catalog:dev`. Never `bun add` a version into a package's own
